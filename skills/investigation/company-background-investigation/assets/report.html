@@ -4,31 +4,22 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light">
+  <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-  <title>公司背景调查</title>
+  <title>__DOC_TITLE__</title>
+  <script>try{history.scrollRestoration='manual'}catch{}</script>
   <style>__DOSSIER_CSS__</style>
 </head>
-<body>
-  <a class="skip" href="#overview">跳到正文</a>
-  <header class="mobilebar"><a href="#overview" id="mobileTitle">公司背景调查</a><button id="menuToggle" aria-expanded="false" aria-controls="sidebar">目录 ☰</button></header>
-  <aside class="sidebar" id="sidebar">
-    <a class="brand" href="#overview"><span class="brand-mark" aria-hidden="true">◈</span><span id="brandTitle">公司背景调查<small>人物 · 资本 · 业务</small></span></a>
-    <div class="nav-caption">阅读目录</div><nav id="reportNav" aria-label="报告目录"></nav>
-    <div class="nav-footer"><span class="live-dot"></span><span id="sidebarDate"></span><small id="sidebarCounts"></small></div>
-  </aside>
-  <main id="main">
-    <div class="topbar"><span>公司背景调查</span><div class="topbar-actions"><button class="quiet" id="openSearch" aria-haspopup="dialog" aria-controls="searchDialog">搜索档案 <kbd>/</kbd></button><button class="quiet" id="printReport">打印 / 保存 PDF ↗</button></div></div>
-    <section class="section hero" id="overview" aria-labelledby="reportTitle">
-      <div class="eyebrow">公司画像与关键判断 <span id="reportDate"></span></div>
-      <div class="hero-grid"><div><h1 id="reportTitle"></h1><p class="hero-subtitle" id="reportSubtitle"></p><div class="hero-actions"><a class="primary" href="#network">展开关系网络 <span>↗</span></a><a class="secondary" href="#questions">核心问题 ↓</a></div></div><div id="heroMedia"></div></div>
-      <article class="judgment" id="judgment"></article>
-      <div class="business-metrics" id="businessMetrics"></div>
+__COMPANY_HOME__
       <div class="stats" id="reportStats"></div>
       <div class="findings" id="findings"></div>
       <nav class="reading-grid" id="readingEntries" aria-label="调查方向"></nav>
     </section>
     <section class="section" id="network" aria-labelledby="networkTitle">
       <div class="section-head"><div><span class="eyebrow">人物、公司与产品</span><h2 id="networkTitle">关系网络</h2></div><p id="networkSummary"></p></div>
+      __DOSSIER_ATLAS__
+      <details class="network-extra" id="networkExtra">
+      <summary>自由布局网络 · 拖动主体，查看周边关系</summary>
       <div class="network-panel" id="networkPanel">
         <div class="network-toolbar">
           <div class="views" role="group" aria-label="网络视图"><button data-view="core" aria-pressed="true">核心网络</button><button data-view="all" aria-pressed="false">全部主体</button><button data-view="near" aria-pressed="false">所选周边</button></div>
@@ -49,6 +40,7 @@
         </div>
         <div class="network-footer"><span id="networkCount" aria-live="polite"></span><span>点击主体看档案 · 点击连线看逐条关系</span></div>
       </div>
+      </details>
     </section>
     <div id="reportSections"></div>
     <section class="section" id="questions" aria-labelledby="questionsTitle"><div class="section-head"><div><span class="eyebrow" id="questionKicker">核心问题</span><h2 id="questionsTitle">读懂这家公司</h2></div></div><div id="questionList" class="questions"></div></section>
@@ -58,10 +50,16 @@
     <section class="print-evidence" id="printEvidence" aria-labelledby="printEvidenceTitle"><h2 id="printEvidenceTitle">判断与依据</h2><div id="printEvidenceContent"></div></section>
     <footer class="report-footer"><span id="footerTitle"></span><a href="#overview">回到顶部 ↑</a></footer>
   </main>
+  <dialog id="imageDialog" aria-labelledby="imageTitle">
+    <div class="dialog-bar"><span id="imageTitle">原图</span><button id="imageSize" aria-controls="imagePane">原尺寸</button><button id="closeImage" aria-label="关闭原图">关闭 ×</button></div>
+    <div id="imagePane" role="region" aria-label="查看图片" tabindex="0"></div>
+    <figure id="imageCaption"></figure>
+  </dialog>
   <dialog id="dossierDialog" aria-labelledby="dossierTitle"><div class="dialog-bar"><span>主体档案</span><button id="closeDossier" aria-label="关闭主体档案">关闭 ×</button></div><div id="dossierContent"></div></dialog>
   <dialog id="evidenceDialog" aria-labelledby="evidenceTitle"><div class="dialog-bar"><h2 id="evidenceTitle">判断与依据</h2><button id="closeEvidence" aria-label="关闭判断依据">关闭 ×</button></div><div id="evidenceContent"></div></dialog>
   <dialog id="searchDialog" class="site-search-dialog" aria-labelledby="searchTitle"><div class="dialog-bar"><h2 id="searchTitle">搜索档案</h2><button id="closeSearch" aria-label="关闭搜索">关闭 ×</button></div><div class="site-search-input"><label for="globalSearch" class="sr-only">搜索整份报告</label><input id="globalSearch" type="search" placeholder="搜索人物、公司、产品、正文或来源" autocomplete="off" aria-controls="globalSearchResults"><p id="globalSearchStatus" aria-live="polite"></p></div><div id="globalSearchResults" class="site-search-results"></div></dialog>
   <noscript><p class="noscript">请启用 JavaScript 查看报告正文与关系网络。</p></noscript>
+  <script type="application/json" id="readerData">__READER__</script>
   <script id="dossierData" type="application/json">__DOSSIER_JSON__</script>
   <script>__DOSSIER_JS__</script>
 </body>

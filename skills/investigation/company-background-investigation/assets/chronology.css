@@ -1,0 +1,262 @@
+#chronology {
+  --chrono-red: #a74226;
+  --chrono-dim: #577169;
+  --chrono-gap: clamp(14px, 2.3vw, 30px);
+  container: chronology / inline-size;
+  margin: 0 0 38px;
+  padding: 0 var(--chrono-gap);
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  box-shadow: 0 3px 0 #dde6dc75;
+  font-size: 14px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  scroll-margin-top: 70px;
+}
+#chronology [hidden] { display: none }
+#chronology .chrono-choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: transparent;
+  color: inherit;
+  border: 0;
+  border-radius: 6px;
+  padding: 0;
+  min-width: 0;
+  min-height: 42px;
+  font: inherit;
+  touch-action: manipulation;
+}
+#chronology .chrono-choice:hover, #chronology .chrono-link:hover { background: #eef6f0 }
+#chronology :is(button,a):focus-visible { outline: 2px solid #087564; outline-offset: -2px }
+#chronology .chrono-header, #chronology .chrono-head, #chronology .chrono-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+#chronology .chrono-header {
+  padding: 13px 0;
+  gap: 20px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+#chronology .chrono-years {
+  flex: 1;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  max-height: 160px;
+  overflow: auto;
+}
+#chronology .chrono-years button {
+  position: relative;
+  min-width: 117px;
+  justify-content: space-between;
+  padding: 7px 12px 10px;
+  font-size: 13px;
+  gap: 14px;
+}
+#chronology .chrono-years button::after {
+  content: '';
+  position: absolute;
+  inset: auto 12px 4px;
+  height: 3px;
+  background: linear-gradient(to right, #6aa99b var(--share), #dce8e3 var(--share));
+  border-radius: 2px;
+}
+#chronology .chrono-years [aria-pressed=true] { background: var(--ink); color: white }
+#chronology .chrono-years [aria-pressed=true]::after {
+  background: linear-gradient(to right, #bde4d1 var(--share), #477166 var(--share));
+}
+#chronology .chrono-years [aria-pressed=true]:focus-visible { outline-color: #dceed1 }
+#chronology .chrono-head { padding: 11px 0 6px; flex-wrap: wrap }
+#chronology :is(.chrono-head,.chrono-summary) strong { font-size: 17px; font-weight: 700 }
+#chronology :is(.chrono-head,.chrono-summary) > span { color: var(--chrono-dim); font-size: 13px }
+#chronology .chrono-options { display: flex; flex-wrap: wrap; margin-left: auto; gap: 10px }
+#chronology .chrono-options button { padding: 0 8px; color: var(--teal); font-size: 13px }
+#chronology .chrono-options [aria-pressed=true] { background: #ecf4ef; font-weight: 700 }
+
+/* Each calendar month has a fixed slot. Missing months have a label only. */
+#chronology .chrono-bars {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  margin-bottom: 15px;
+}
+#chronology .chrono-bars > * {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  text-align: center;
+  font-size: 13px;
+  color: #415e55;
+  background: transparent;
+}
+#chronology .chrono-bars .chrono-empty { color: #71817b }
+#chronology .chrono-plot {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  box-sizing: content-box;
+  height: 100px;
+  padding-top: 28px;
+  border-bottom: 1px solid #cbded5;
+}
+#chronology .chrono-plot::before {
+  content: '';
+  position: absolute;
+  inset: 28px 0 0;
+  background: repeating-linear-gradient(to right, #d9e6de 0 3px, transparent 3px 7px) 0 0 / 100% 1px no-repeat,
+              repeating-linear-gradient(to right, #d9e6de 0 3px, transparent 3px 7px) 0 50% / 100% 1px no-repeat;
+}
+#chronology .chrono-bar {
+  position: relative;
+  width: min(51%, 42px);
+  min-height: 1px;
+  background: #66a593;
+  border-radius: 4px 4px 0 0;
+}
+#chronology .chrono-bar b {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 4px);
+  transform: translateX(-50%);
+  font: 650 15px/1.2 var(--mono);
+  color: var(--ink);
+}
+#chronology .chrono-tick { padding: 8px 0 }
+#chronology .chrono-bars [aria-pressed=true] { background: #fcf4ef; font-weight: 700 }
+#chronology .chrono-bars [aria-pressed=true] :is(.chrono-tick,b) { color: var(--chrono-red) }
+#chronology .chrono-bars [aria-pressed=true] .chrono-bar { background: #b34b2b }
+#chronology .chrono-index {
+  display: grid;
+  grid-template-columns: 105px minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+  padding: 13px 0;
+  border-top: 1px solid var(--line);
+}
+#chronology .chrono-calendar[hidden] + .chrono-index { border: 0 }
+#chronology .chrono-summary { flex-wrap: wrap; min-height: 44px; gap: 5px 12px }
+#chronology .chrono-summary strong { color: var(--chrono-red) }
+#chronology .chrono-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 20px;
+  max-height: 310px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #91b5aa #f1f6f1;
+}
+#chronology .chrono-link {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 12px;
+  min-height: 44px;
+  padding: 11px 8px;
+  border-radius: 5px;
+  color: var(--ink);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+#chronology .chrono-link::after { content: '↓'; color: var(--teal) }
+#chronology .chrono-link:only-child { grid-column: 1 / -1 }
+#chronology .chrono-link[aria-current] { background: #fcf4ef; color: var(--chrono-red) }
+#chronology .chrono-date { font: 12px/1.55 var(--mono); color: var(--chrono-dim) }
+@container chronology (width < 850px) {
+  #chronology .chrono-links { grid-template-columns: minmax(0, 1fr) }
+}
+@container chronology (width < 540px) {
+  #chronology .chrono-header { align-items: baseline; flex-direction: column; gap: 6px }
+  #chronology .chrono-years { flex: auto; width: 100% }
+  #chronology .chrono-head { gap: 4px 9px }
+  #chronology .chrono-options { gap: 1px }
+  #chronology .chrono-options button { padding: 0 5px }
+  #chronology .chrono-bars { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px 0 }
+  #chronology .chrono-plot { height: 58px; padding-top: 24px }
+  #chronology .chrono-plot::before { top: 24px }
+  #chronology .chrono-bar b { font-size: 14px }
+  #chronology .chrono-index { display: block; padding: 7px 0 10px }
+  #chronology .chrono-link { gap: 7px; padding: 11px 3px; font-size: 13px }
+}
+
+/* Keep the source articles in document order, with room for long date labels. */
+@media screen {
+  #chronology + #timelineList {
+    --chrono-date: 110px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  #chronology + #timelineList .timeline-item {
+    display: grid;
+    grid-template-columns: var(--chrono-date) minmax(0, 1fr);
+    column-gap: 46px;
+    scroll-margin-top: 70px;
+    padding-bottom: 34px;
+  }
+  #chronology + #timelineList .timeline-item:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: calc(var(--chrono-date) + 23px);
+    top: 12px;
+    bottom: -12px;
+    border-left: 1px solid #c7dcd1;
+  }
+  #chronology + #timelineList .timeline-item::before {
+    z-index: 1;
+    left: calc(var(--chrono-date) + 17px);
+    top: 6px;
+    width: 13px;
+    height: 13px;
+    background: #6ca995;
+  }
+  #chronology + #timelineList .timeline-item > :not(time,.chrono-back) { grid-column: 2; min-width: 0 }
+  #chronology + #timelineList time {
+    grid-column: 1;
+    grid-row: 1 / span 6;
+    position: static;
+    width: auto;
+    color: #48675c;
+    font: 600 13px/1.9 var(--mono);
+  }
+  #chronology + #timelineList p { color: var(--text); font-size: 14px }
+  #chronology + #timelineList :is(.source-ref,.entity-link) {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    font-size: 12px;
+    color: #315b50;
+  }
+  #chronology + #timelineList .chrono-current::before { background: #b34b2b; box-shadow: 0 0 0 3px #f1ded2 }
+  #chronology + #timelineList .chrono-current :is(time,h3) { color: #a74226 }
+  #chronology + #timelineList .chrono-current time { grid-row: 1 }
+  #chronology + #timelineList .chrono-back {
+    grid-row: 2 / span 5;
+    grid-column: 1;
+    place-self: start end;
+    min-height: 40px;
+    padding: 0;
+    background: transparent;
+    color: var(--teal);
+    font-size: 13px;
+  }
+  #chronology + #timelineList .chrono-back::after { content: attr(aria-label) ' ↑' }
+  #chronology + #timelineList .chrono-back:hover { text-decoration: underline }
+  #chronology + #timelineList .timeline-item:focus-visible { outline: 2px solid var(--teal); outline-offset: 4px }
+}
+@media screen and (max-width: 900px) {
+  #chronology + #timelineList { --chrono-date: -17px }
+  #chronology + #timelineList .timeline-item { display: block; padding-left: 25px; padding-bottom: 28px }
+  #chronology + #timelineList .chrono-back { float: right; margin: -8px 0 -8px 8px }
+  #chronology + #timelineList time { display: block; margin-bottom: 3px; text-align: left }
+  #chronology + #timelineList .timeline-item h3 { font-size: 16px }
+  #chronology + #timelineList :is(.source-ref,.entity-link) { min-height: 36px; align-items: center }
+}
+@media print {
+  #chronology, #timelineList .chrono-back { display: none !important }
+}

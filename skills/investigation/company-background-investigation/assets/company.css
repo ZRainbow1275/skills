@@ -1,0 +1,167 @@
+html{scroll-behavior:auto;scroll-padding-top:0}
+body.paper{--ink:#163d38;--text:#304c46;--muted:#596e67;--line:#d7e2d8;--teal:#087564;--hot:#dceed1;--sea:#19453c;--midnight:#173f3a;--book:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;--paper:#f8f9f5;font-variant-numeric:tabular-nums}
+.paper .sidebar{background:#eef2e9}
+.sidebar .brand{font-size:17px;letter-spacing:.035em}.sidebar .brand small{font-size:10px;color:#617565}
+.sidebar nav a{font-size:13.5px;line-height:1.65;padding:10px 13px;color:#486257;gap:14px}
+.sidebar nav a span{font-size:10.5px;color:#698174}.sidebar nav a.active{color:white}
+.sidebar .nav-caption,.sidebar .nav-footer small{color:#60766a}
+.paper .topbar{height:64px;font-size:12px;color:#50665e}
+.paper .topbar .quiet{font-size:13px;color:#47635b}
+.topbar .quiet:hover,.paper .who:hover{color:var(--teal);text-decoration:underline}
+#foFocus{display:flex;align-items:center}
+#foSearch{margin-left:auto;padding-right:16px}
+.paper #overview{padding-top:clamp(25px,2.6vw,40px)}
+#overview .hero-grid{grid-template-columns:minmax(0,1.04fr) minmax(364px,1fr);margin:0 0 26px;gap:clamp(22px,4.2vw,70px)}
+.ident{min-width:0}
+.ident .eyebrow{letter-spacing:.11em;color:var(--teal);font-size:12px;gap:12px;display:flex;align-items:center;margin:0 0 19px}
+#reportDate{font-size:11px;letter-spacing:.02em;color:#63796c;white-space:nowrap}
+#reportTitle{font:760 clamp(38px,3.6vw,57px)/1.19 var(--book);letter-spacing:-.02em}
+#reportTitle span{display:block;font-size:clamp(20px,1.88vw,30px);font-weight:650;line-height:1.36;margin-top:9px}
+.ident .who {color:#5a756b;display:block;text-align:left;font-size:13px;background:none;padding:0;margin:12px 0}
+#reportSubtitle{font-size:clamp(15px,1.16vw,18px);line-height:1.84;margin-top:14px;max-width:30em;color:#405d57}
+#overview .hero-actions{margin:22px 0 0;gap:12px}
+.hero-actions a{font-size:13px;padding:10px 17px;border-radius:7px}
+#heroMedia{width:100%;background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:0 3px 0 #dde6dc75;padding:0 clamp(13px,1.5vw,25px) 12px;color:var(--ink);overflow:hidden}
+#heroMedia #foTabs{display:flex;justify-content:space-between;align-items:stretch;gap:0;border-bottom:1px solid var(--line);margin:0 0 15px}
+#heroMedia #foTabs button{display:flex;min-width:0;overflow-wrap:anywhere;align-items:center;justify-content:center;flex:0 1 auto;padding:14px 0 12px;line-height:1.4;background:none;border-bottom:2px solid transparent;color:#5d736c;font-size:clamp(12px,1vw,15px);font-weight:500}
+#heroMedia #foTabs button[aria-pressed=true],#heroMedia #foTabs button:hover{color:var(--teal);border-color:var(--teal);font-weight:700}
+.reviewHeader,.plotFooter,.judgeTop{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.reviewHeader{font-size:clamp(13px,1.03vw,16px);line-height:1.6}.reviewHeader small{color:var(--muted);font-size:12px}
+#foGraph{margin:9px 0 12px;display:block;width:100%}
+#foGraph svg{width:100%;display:block;max-height:222px;overflow:visible}
+#foGraph [data-point]{cursor:pointer;outline-offset:0}
+#foGraph [data-point] text{text-anchor:middle;font:14px var(--book);fill:#506763}
+#foGraph [data-point] .sv-num{font:650 16px var(--mono);fill:#294b40}
+#foGraph circle{fill:white;stroke:var(--teal);stroke-width:2.5}
+#foGraph rect:not(.hit){fill:#a5c5ba}
+#foGraph [aria-pressed=true] text{fill:#ae4429;font-weight:700}
+#foGraph [aria-pressed=true] circle,#foGraph [aria-pressed=true] rect:not(.hit){fill:#b34b2b;stroke:#b34b2b}
+#foGraph [data-point]:hover .hit{fill:#2783700a}
+.plotFooter{padding-top:11px;border-top:1px solid var(--line)}
+#heroMedia #foMarker{display:flex;align-items:center;gap:12px;color:#475e56;font:13px var(--book);padding:0;margin:0;border:0;min-height:28px}
+#heroMedia #foMarker b{font:700 19px/1.35 var(--mono);color:#a74226}
+#foProof,.mxRef,#scopeBox button,.judgeTop button{font:560 12.5px/1.5 var(--book);color:var(--teal);padding:3px 0;background:none}
+#foProof:hover,.mxRef:hover,#scopeBox button:hover,.judgeTop button:hover{text-decoration:underline}
+#judgment{border-radius:12px;padding:20px 27px 22px;margin:24px 0 19px;display:block}
+#judgment p{max-width:none;font:400 clamp(15px,1.13vw,18px)/1.93 var(--book);color:#f4f9f1}
+#judgment .eyebrow{margin:0;color:var(--hot);font-size:12.5px}
+.judgeTop{margin-bottom:7px}.judgeTop button{color:#dceccd;font-weight:450;font-size:12px}
+#businessMetrics{margin:0;grid-template-columns:repeat(4,minmax(0,1fr));border-radius:12px}
+#businessMetrics article{display:flex;align-items:flex-start;flex-direction:column;padding:19px clamp(14px,1.38vw,24px) 15px;background:#fff}
+#businessMetrics article span{font-size:13px;line-height:1.5;color:#486257}
+#businessMetrics article strong{font:700 clamp(24px,2.29vw,37px)/1.36 var(--book);letter-spacing:-.025em;margin:6px 0}
+#businessMetrics article small{color:#5b7068;font-size:12px;line-height:1.65;margin-bottom:6px}
+.mxRef{font-size:11.5px;margin-top:auto}
+#scopeBox{border:0;padding:13px 0 12px;margin:0;display:flex;gap:7px 20px;align-items:center;background:transparent;color:var(--muted)}
+#scopeBox .scopeSummary{font-size:12.5px;min-width:0;flex:1 1 220px}
+#reportStats{margin:30px 0}
+#readingEntries{display:none}
+#foDialog .focal{font-weight:600;line-height:1.8;padding:14px 16px;background:#e7eee4;color:#173f3a;margin:12px 0;border-radius:7px}
+#foPaths{border-radius:13px;background:#163d38;color:white}
+.fo-index{display:flex;align-items:center;gap:12px;grid-column:1/-1}.fo-index select{flex:1;max-width:460px}
+#foDetail h3,#foDetail b{color:#f6fff4}
+#foRoad button{white-space:normal;overflow-wrap:anywhere;flex:1 1 15%;max-width:225px}
+#foRoad>*{min-width:0}
+@media screen and (min-width:721px){.paper.bookView .sidebar{display:none}}
+.paper.bookView main{margin:0 auto;max-width:1230px}
+@media screen and (min-width:1760px){.paper main{max-width:1580px;margin-left:max(var(--sidebar),calc((100vw + var(--sidebar) - 1580px)/2))}.paper .sidebar{--sidebar:248px}}
+@media screen and (max-width:1150px){#overview .hero-grid{gap:20px;grid-template-columns:minmax(0,1fr) minmax(320px,1.05fr)}#businessMetrics article span{min-height:39px}
+#scopeBox{gap:4px 12px}.hero-actions a{padding:9px 13px}
+#foPaths{padding:18px 20px}#foRoad{gap:7px}.fo-wire span{font-size:11px}#foRoad button{padding:13px 7px;font-size:12px}}
+@media screen and (max-width:970px){#overview .hero-grid{grid-template-columns:minmax(0,1fr);gap:24px}#businessMetrics{grid-template-columns:repeat(2,minmax(0,1fr))}#businessMetrics article span{min-height:auto}
+#scopeBox{gap:7px 16px}#overview #heroMedia{max-width:645px}
+#foRoad{flex-direction:column;padding:28px 0}#foRoad button{width:100%;max-width:320px;flex:none;justify-content:center}#foRoad .fo-wire{width:100%;min-height:46px;flex-basis:auto;display:flex;align-items:center;justify-content:center}#foRoad .fo-wire i{display:none}
+#foRoad .fo-wire span{position:static;margin:0;font-size:12px}.fo-wire span:before{content:'↓ ';color:var(--hot)}.fo-wire.fo-back span:before{content:'↑ '}}
+@media screen and (max-width:720px){
+ .paper .topbar{display:none}.paper main{padding-inline:17px}
+ .paper .mobilebar{background:var(--paper);height:50px}.mobilebar #foSearch,.mobilebar #menuToggle{color:var(--ink);background:none}
+ .paper #overview{padding-top:21px}.ident .eyebrow{font-size:11px;gap:6px;margin:0 0 14px}
+ #reportTitle{font-size:36px}#reportTitle span{margin-top:5px;font-size:20px}
+ #reportDate{font-size:10.5px}#reportSubtitle{font-size:14px;margin-top:10px}
+ .ident .who{margin:7px 0;font-size:12px}
+ #overview .hero-actions{margin-top:13px}
+ #overview .hero-grid{margin:0 0 18px;gap:19px}
+ #heroMedia #foTabs button{font-size:12px;padding:12px 0 10px}
+ #heroMedia #foTabs{margin-bottom:11px}
+ #heroMedia #foMarker{font-size:12px;gap:8px}#heroMedia #foMarker b{font-size:16px}
+ #foGraph{margin:9px 0 12px}
+ #judgment{margin:17px 0 15px;padding:15px 18px 17px}#judgment p{font-size:14px;line-height:1.86}
+ #scopeBox{gap:5px 14px;padding-bottom:17px}
+ #scopeBox button{font-size:12px}
+ #synth{scroll-margin-top:55px}
+ #businessMetrics article{padding:14px 12px}#businessMetrics article span{font-size:12px}#businessMetrics article small{font-size:11px}#businessMetrics article strong{font-size:23px}
+ .fo-index select{max-width:100%}.fo-index{gap:7px}
+ #foDialog .fo-pad{padding:14px 15px}
+ #foPaths .fo-path-menu{gap:10px 14px}
+ #foPaths .fo-path-menu button{padding-bottom:7px;font-size:12px}
+}
+@media screen and (max-width:370px){.paper main{padding-inline:12px}#heroMedia{padding-inline:11px}#heroMedia #foTabs button{font-size:11px}#businessMetrics article span{min-height:36px}.hero-actions a{font-size:12px;padding:8px 10px}#scopeBox{gap:5px 10px}}
+
+#overview .hero-actions #roCall{margin:0;align-self:stretch;letter-spacing:.03em;padding:10px 17px;border-radius:7px;line-height:1.6;font-size:13px}
+#overview .hero-actions{justify-content:flex-start;align-items:stretch}
+#overview .hero-actions a{display:flex;align-items:center}
+@media screen and (max-width:720px){.paper .sidebar:not(.open){box-shadow:none}}
+.fo-index select{min-width:0;width:0;flex:1 1 0%}
+#foGraph [data-point] .sv-period{font-size:14px}
+#foGraph{position:relative}
+#heroMedia .plotFooter{min-height:40px}
+@media screen and (max-width:440px){#foGraph [data-point] .sv-period{font-size:15px}#foGraph [data-point] .sv-num{font-size:17px}}
+/* Use the same company header with photographs, metrics or a profile alone. */
+.paper .hero-grid>*{min-width:0}
+.paper .hero-grid:has(#heroMedia:empty),.paper .hero-grid:has(#heroMedia[hidden]){grid-template-columns:minmax(0,1fr)}
+#heroMedia:empty,#businessMetrics:empty,#findings:empty{display:none}
+#heroMedia:has(.hero-card),#heroMedia:has(.hero-media){padding:0}
+#heroMedia .hero-media{border:0;box-shadow:none}
+#heroMedia .hero-card{border-radius:0}
+.ident .eyebrow{flex-wrap:wrap}
+.ident .who,.reviewHeader,.plotFooter,#businessMetrics article>*{overflow-wrap:anywhere;max-width:100%}
+.reviewHeader small,#foProof{flex:none}
+#scopeBox{flex-wrap:wrap}
+#scopeBox details{flex-basis:100%}
+#scopeBox .scopeSummary:empty{display:none}
+#scopeBox .scopeDetails{flex-basis:auto}
+#scopeBox .scopeDetails[open]{flex-basis:100%}
+#scopeBox .scopeDetails>summary{font-size:12px;color:var(--teal)}
+#scopeBox strong{color:var(--teal)}
+#roCall:hover{background:var(--teal)}
+#foFocus[aria-pressed=true]{color:var(--teal);background:var(--soft)}
+#operatingTrends>*{min-width:0}
+#overview :is(.fo-index,.eplot),#foCompare,.content-block{scroll-margin-top:20px}
+@media screen and (max-width:970px){
+ #scopeBox .scopeSummary{flex-basis:100%}
+ .paper .topbar-actions{flex:none}
+ .paper .topbar>span{overflow-wrap:anywhere;line-height:1.4}
+}
+@media screen and (max-width:720px){
+ .paper .sidebar:not(.open){visibility:hidden}
+ #overview :is(.eplot,.fo-index),#foCompare,.content-block,.roPage,.source-card{scroll-margin-top:59px}
+ #heroMedia #foTabs button{min-height:42px}
+ #scopeBox button,#foProof,.judgeTop button,.mxRef{min-height:30px}
+}
+@media screen and (max-width:420px){
+ #reportStats{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 0}
+ #reportStats .stat:nth-child(odd){border:0;padding-left:0}
+ .paper .mobilebar{gap:10px;padding-inline:13px}
+ #overview .hero-actions{gap:8px}
+ #overview .hero-actions #roCall{font-size:12px;gap:8px;padding:8px 11px}
+}
+@media print{
+ .paper main,.paper.bookView main{margin:0;padding:0;max-width:none}
+ .paper #overview{padding-top:0}
+ #overview .hero-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16pt;break-inside:avoid}
+ #reportTitle{font-size:25pt}
+ #reportTitle span{font-size:15pt}
+ #reportSubtitle{font-size:10.5pt}
+ #heroMedia{padding:8pt;box-shadow:none;overflow:visible;break-inside:avoid}
+ #heroMedia #foTabs,#foProof,.mxRef,.judgeTop button,#scopeBox button,.fo-index{display:none!important}
+ #heroMedia #foMarker b{font-size:11pt}
+ .ident .who{color:var(--muted);font-size:9pt}
+ #scopeBox .scopeDetails>summary{display:none}
+ #judgment{padding:11pt 14pt;margin:12pt 0;break-inside:avoid}
+ #judgment p,#judgment .eyebrow{color:var(--ink);font-size:10.5pt}
+ #businessMetrics article{padding:8pt}
+ #businessMetrics article strong{font-size:15pt}
+ #businessMetrics article :is(span,small){font-size:9pt}
+ #scopeBox .scopeSummary{display:block}
+ #scopeBox details table{width:100%;font-size:9pt}
+}

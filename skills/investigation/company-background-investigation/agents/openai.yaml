@@ -1,8 +1,8 @@
 interface:
   display_name: 公司深度背景调查
-  short_description: 追查人物、股权、资金与产品，制作可溯源、可离线阅读的交互式公司背景调查报告
-  default_prompt: 使用 $company-background-investigation 深入调查目标公司，建立人物、资本和产品关系，并交付包含证据与神经网络图的完整
-    HTML 报告。
+  short_description: 核证八条调查主线，生成以公司为中心、含四种关系视图和证据索引的侧栏报告
+  default_prompt: 使用 $company-background-investigation 调查目标公司，先确认每家公司采集多少篇去重全文，缺少篇数时等我回答再开始。检查可用来源，按需用
+    OpenCLI 采集或直接阅读现有材料，逐轮核证八条调查线，交付含四种关系视图与逐项出处的离线报告。
   icon_small: assets/icon.svg
   icon_large: assets/icon.svg
 policy:

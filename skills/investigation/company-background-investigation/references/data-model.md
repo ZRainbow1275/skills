@@ -1,10 +1,12 @@
 # 统一资料模型
 
-目录：顶层对象；主体；关系；来源；主张；证据留存；事件与岗位；正文与档案；图片；时间与金额；增量更新。
+目录：顶层对象；主体；关系；来源；主张；待核材料及金额对照；证据留存；事件与岗位；正文与档案；图片；时间与金额；增量更新。
 
 ## 顶层对象
 
 一个 UTF-8 JSON 作为报告的唯一资料源。渲染器不另存股东表或人物名单。
+
+研究过程另存 research-ledger.json，契约见 [research-ledger.md](research-ledger.md)。查询队列、未核身份、筛选理由、内部复核和纠错待办留在日志，不作为 dossier 顶层对象。公开主体、已支持关系、必要未知与引用从研究结果回填。构建器拒绝嵌入研究日志，独立日志随内部工作检查点保存。
 
 ```json
 {
@@ -43,7 +45,7 @@
 
 ## 关系 relationships
 
-每条记录必填 `id, from, to, type, label, sources`。两个主体之间允许多条事实；图上的主体配对数量按无序两端去重，事实数量按关系记录计数。
+每条记录必填 `id, from, to, type, label, sources`。多来源、有效日期、现行或拟议阶段以及可选的 `meta.atlas` 见 [四视图说明](system-atlas.md)。两个主体之间允许多条事实；图上的主体配对数量按无序两端去重，事实数量按关系记录计数。
 
 可选：`detail, date, valid_from, valid_to, status, percent, amount, currency, unit, nature, disputed, claim_ids[], event_id`。
 
@@ -62,7 +64,7 @@
 - kind 取 `official, registry, first_party, store, court, media, forum, user, archive, analysis`。
 - URL 用原始 HTTPS 地址；用户补充使用 `#source-U001` 这样的内部锚点，并在 title 或 excerpt 写清转述内容。
 - locator 写页码、附件行号、商店 ID、版本号、表格工作表或具体段落。
-- 同一稿件的转载用 `origin_id` 连接，核验独立性时按原始来源计数。
+- 同一稿件的转载用 `origin_id` 连接，核验独立性时按原始来源计数。同一网页所引的不同字段可以有不同产生来源；研究日志按具体读取内容记录来源家族。来源 URL 数、发布机构数、来源类别数与独立支持材料数分别理解。
 - published_at 是材料发布日期，observed_at 是实际访问日；事实发生/生效和统计时点写在主张本身。可选 accessed_at 与同一访问记录的 observed_at 保持一致。
 - 状态异常在一条来源记录中记清，如 `unavailable, excerpt_only, superseded`，保留已存快照出处。
 - HTML 内链接到完整来源索引，索引保留原始 URL；聊天说明使用宿主可解析的引用机制或原始 URL。
@@ -112,6 +114,29 @@
 
 `claim_ids[]` 可放在 entities 的 facts/fields/career/sections、relationships、findings、正文 blocks/steps、questions/evidence、archives/blocks 和 timeline 中。各处的 sources 保持与相应主张的支持范围一致。保持可读日期和关键口径在正文中出现，细节由主张入口展开。
 
+## 从待核材料到可发表结论
+
+入口 `collect`、`resume` 自动导入采集端的 `evidence.jsonl` 和 `materials.json`，复算文件字节与 SHA-256。其他获授权的文件用 `read --work "$W" --file 原件`。仅见摘要时加 `--content-scope snippet`，片段用 partial，目录用 metadata，图文识别结果用 ocr。另可加 `--url` 保存可公开的 HTTPS 原始地址。
+
+| 输入/状态 | 核读动作 | 记录位置 |
+| --- | --- | --- |
+| 原始目录、搜索片段、空壳和不完整分段 | 跟进原始详情与附件。核对发行方、编号、页次和附件，待正文齐全后阅读 | `material-index.json` 的 `items` 按字节去重。看 `origins[].route`，metadata_only、summary_only、empty_shell、partial、blocked 只作线索 |
+| 阅读文本、结构化表格、需专用阅读器的原件 | read、inspect_fields、open_original 都是下一步动作。打开对应 path，核对正文、表格与原始字段。接口的 full 仍须核对同一份披露原件 | `derived` 保存提取文本、页图及哈希。机器文本用换页符分隔。派生件不充当原件 |
+| vision、read_and_vision | 逐页检查扫描件或混排文档。可将原件 path 传 `read --file` 并追加 `--page 1 --page 5` 生成相应页图，实际看图后填写页码和原文定位 | `vision_pages` 列出疑似缺少文本的页。核读结果写入 [研究日志](research-ledger.md) 的 attempts |
+| 研究者核定的内容 | 选定 `items` 里的 M-… 材料 ID，写入实际阅读的 attempt.material_id。用公开来源 ID、主张 ID、关系 ID 回填 dossier。对手方查证和镜像共享的同一原件按产生方归档 | 对可分享文件，从 items 复制 path、sha256、bytes，另填下文规定的来源、形态和日期。私有件仅公开获授权的出处及必要定位 |
+
+采集记录的 record_id 用来回查某条采集结果，source_id 可能是平台公告号。二者与本报告的 sources[].id 独立。connector_export、cli_stdout 与 api_response 等是传递记录。归档公开版本时，完整 PDF 对应 original_file，正文提取件对应 extracted_text，网页快照用 web_snapshot，只有线索时记录实际状态。每个原件和派生件均用真实文件字节计算哈希。公开资料只放相对于案件目录的可分享路径。
+
+### 空值与舍入
+
+`read --work "$W" --fields 对照.json` 接收数组，结果在 `field-checks/`。每项填 name，选填原始值 raw、投影值 projected 和同口径的披露值 reported。对照金额时三个数字都用十进制字符串，scale 为一单位披露值折合的原始单位数。
+
+```json
+[{"name":"评论数","projected":0},{"name":"证券代码","raw":"000012"},{"name":"合同价款","raw":"12345.67","reported":"1.23","scale":"10000"}]
+```
+
+保留原始列与多重分类。缺字段、空值或横线归为 unknown 语义，normalized 用 null，原件明确写的零仍为零。示例将元折为万元，按 1.23 末位精度四舍五入。结果区分 equal、rounding、different、unknown，并保留原单位差额。先由研究者确认币种、主体、统计时点和业务阶段可比；原文有其他舍入规则时按原文复算。
+
 ## 证据留存 evidence_manifest
 
 为每个实际留存文件或明确的获取结果建档。一个来源可有多个时点和表示形式；原件与派生件分别建记录。
@@ -144,7 +169,8 @@
 - `questions[]`：`{id, question, answer, why_it_matters?, sources[], evidence[]}`，evidence 为 `{text,sources[],entity_ids[]}`。
 - `archives[]`：`{id,title,intro?,entity_ids[],source_ids[],blocks[]}`。引用相同实体记录，不复制一份人物数据。
 - `timeline[]`：`{date,title,text,sources[],entity_ids[]}`。
-- 首次制作默认使用八个阅读入口和八个问题；案件特点可调整标题和数量。更新既有报告时保留已获认可的目录、ID 与阅读顺序。
+- 首次制作默认使用八个阅读入口、八个问题和十一类档案；按案件改写标题与内容，覆盖状态保存在研究日志。用户明确改变结构时再调整数量。更新既有报告时保留已获认可的目录、ID 与阅读顺序。
+- 用户另定核心问题数量时，将原指令与采用理由写入独立日志的 question_structure_override；各题仍须有实质答案和支持。字段见 research-ledger.md。
 
 可选的首页指标与正文图表：
 
@@ -175,3 +201,40 @@
 `revision.kind` 使用 `research_update` 或 `presentation_only`。研究更新推进实际复核范围和 meta.snapshot_at/as_of，未重查主张保留原来的访问与统计日期；表现调整只更新 meta.generated_at，保留研究快照及来源访问日。可在 revision 中记录本次更新的 claim_ids 和保留的基线文件身份。
 
 运行 `validate_dossier.py --previous 旧数据.json 新数据.json` 检查消失的实体、关系、来源、图片、章节、问题和档案，以及本次已采用的主张与证据记录；有意替换通过 `revision.retired_ids` 写出 `{kind,id,reason}`，必要时保留 replacement_id。单独添加新章节不能完成更正传播。
+
+## 经营指标面板
+
+在顶层可选数组 `trends` 给出一至多幅图。每图限定一个单位、主体范围与统计定义。单调时间轴用 line，不同对象或不等长窗口用 bar。负值保留符号，空值用 null 并断线。每个有效点的 sources 指向原件，原始分子、分母和算法写入 note 或配套表。需要在正文中查原表时用图片与来源联动。首页摘要来源用 meta.sources。每幅图宜放 2–6 个短标签，过密时拆图或增加明细表。
+
+```json
+{"trends":[{"title":"经营活动现金净额","scope":"合并 · 同期","unit":"亿元","decimals":2,"style":"bar","points":[{"label":"上年同期","value":3.2,"sources":["S1"]},{"label":"本期","value":-1.4,"sources":["S2"]}],"note":"两期均为前三季度累计，直接取自合并现金流量表。"}]}
+```
+
+示例为合成数。首次生成后检查图、展开原数、点击来源、检索指标、下载 CSV 与离线打印。计算时先用原始精度相减再舍入。来源更正比较基数时优先使用最新同表基数，原值留在档案里。
+
+### 变动拆解
+
+可用 `style: "waterfall"` 展示 3 至 8 项。首尾放上期、本期水平，中间依次放带正负号的变动。每项均填 `label`、未舍入的 `value`、包含原数和计算顺序的 `basis` 及 `sources`。先验起点加变动等于终点。明确其他项的组成，缺数留在普通趋势图。多个因子相乘时说明先固定谁，或用对称分解分摊交互项。读者可点选各项、查原数和导出计算依据。每项标签宜在五个汉字内。
+
+同一组指标应标明样本、单位、分母、时窗和版本。先对照原期分母再观察新分母。期末风险用当日逾期额占比，同批收款速度用统一截止日的回款额除以同一期初余额。按期末余额加权汇总对照组，注明入组条件与组内异常。
+
+占比拆解的单位填 %，起止值按百分数录入，中间差额用百分点。图表、读屏文本和 CSV 按各项分别标注单位。增速或毛利率之差与变动百分比要分开。
+
+## 公司画像与主报告
+
+使用同一份 dossier.json。更新时从已有核定数据迁移，表格、主报告和原始图表同时保留。发布之前逐项核实。可选对象缺失时仍能离线呈现。
+
+| 层级 | 内容与约束 |
+| --- | --- |
+| meta.root_id | 指向被调查法人。全称由 entities.name 读取，短标题取 short_name。meta.title 写公司名和报告类型。 |
+| meta.company | headline 为一句业务定位，profile 写控制、团队、产品和收入来源，summary 概括对公司的综合判断。sources 为直接证据 ID 数组。判断各句分别建立主张并在对应档案列示。 |
+| meta.company.links[] | 依次优先放上游股东或实控人、经营负责人、重要子公司、核心产品或客户。每项 edge 指向一条已有当期关系 ID。name 和 label 可缩写对端与关系，方向、口径、比例与原记录一致。至多四条。缺项由构建器筛选，所有其余关系保留在全图。 |
+| meta.spotlight | 在[辅助读图规范](report-design.md#公司全景与辅助读图)下选用 deck、routes、contrast。任何辅助图都不改主标题、目录、默认公司图或核读数。 |
+| presentation.story | headline、lead、refs、chapters。按公司业务结构安排章节。每章需 title、intro、parts，可带 table 与 watch。parts 每项为 text 与 refs，table 以 headers、rows、refs 表示，每一行是与表头等长的单元格数组。refs 指向公开来源。 |
+| presentation.calc[] | name、calculation、value、unit、scope、source_ids。calculation 仅写等号左侧的原式，value 单列复算值。底表同步更新。 |
+| presentation.open[] | id、area、name、q、known、refs。分列问题和已核事实，未知保留为空。 |
+| presentation.local | 从来源编号到包内相对路径的映射。多页原件可按顺序用顿号列出。 |
+| presentation.bank | 从来源编号到含 url 的对象，补充公开原件网址。 |
+| reading-register.jsonl | 独立实读登记。只投影本案通过验收且去重的条目，保留问题编号和可公开的核读说明。可为单行增加 public_review_note 以简述可公开的要点，继续使用相同的隐私检查。日志和内部字段不进入读者页。 |
+
+正式主报告仅使用经核实可交付的公开字段。章节与定位数据写进 presentation，构建时同步导出便携正文和证据索引。直接修改 HTML 会留下与输入资料不一致的旧稿，回到 dossier 和本案登记更新后重新构建。

@@ -77,7 +77,17 @@
 
 | 分类 | Skill | 解决的问题 | 产出 |
 | --- | --- | --- | --- |
-| [公司调查](skills/investigation/) | [公司深度背景调查](skills/investigation/company-background-investigation/SKILL.md) | 核验公司主体、人物、股权、资金与产品运营，为入职、合作和投资研究建立可追溯的事实基础。 | 离线交互式 HTML、关系图谱、结构化调查数据与证据清单 |
+| [公司调查](skills/investigation/) | [公司深度背景调查](skills/investigation/company-background-investigation/SKILL.md) | 核验公司主体、人物、股权、资金与产品运营，为入职、合作和投资研究建立可追溯的事实基础。 | 离线交互式 HTML、四种关系视图、结构化调查数据与证据清单 |
+
+### 公司深度背景调查 2.0 更新
+
+1. 加强国内搜索功能，支持小红书、微信公众号、知乎、今日头条、企查查、天眼查等国内社交信息平台。
+2. 加强信息可视化，增加「版图」、「剖面」、「轨迹」视图，让公司间的关系更加明确清晰。
+3. 优化调查 SOP，更加细致与完善，细化调查内容与原件反馈。
+4. 优化上手指引。
+5. 支持 MCP、Skills 的接入，并加强可拓展性。
+
+**开始调查**：请说明目标公司、调查目的和每家公司要采集的去重全文篇数。检索国内平台可复用宿主已授权的搜索工具或 MCP；使用 `collect` 或 `resume` 采集时，需另装配套 Skill `research-cn-platforms`，并按平台要求登录。已有材料可直接核读。详见[接入说明](skills/investigation/company-background-investigation/references/runtime-adapters.md)。
 
 <a id="previews"></a>
 
@@ -85,11 +95,13 @@
 
 ### [公司深度背景调查](skills/investigation/company-background-investigation/SKILL.md)
 
-DeepSeek 报告中的关系网络：从公司出发查看人物、资本与产品连接，并打开对应主体档案。
+从珠海市国资委到华发集团，沿「版图」查持股关系，再切换到「轨迹」，对照郭瑾在华发集团与光库科技的任职记录。
 
-[![公司深度背景调查：DeepSeek 关系网络与主体档案](assets/previews/company-background-investigation.png)](skills/investigation/company-background-investigation/SKILL.md)
+[![华发集团版图：股权、人物任职与关联企业](assets/previews/company-background-investigation.png)](skills/investigation/company-background-investigation/SKILL.md)
 
-查看完整案例：[DeepSeek](https://research.zrainbow1257.com/reports/deepseek/) · [Tipsy](https://research.zrainbow1257.com/reports/tipsy/) · [MiniMax](https://research.zrainbow1257.com/reports/minimax/)
+[切换查看 2.0 案例](https://research.zrainbow1257.com/)：[华发集团](https://research.zrainbow1257.com/reports/huafa-group/) · [追觅科技](https://research.zrainbow1257.com/reports/dreame/)
+
+往期案例：[DeepSeek](https://research.zrainbow1257.com/reports/deepseek/) · [Tipsy](https://research.zrainbow1257.com/reports/tipsy/) · [MiniMax](https://research.zrainbow1257.com/reports/minimax/)
 
 <a id="maintain"></a>
 

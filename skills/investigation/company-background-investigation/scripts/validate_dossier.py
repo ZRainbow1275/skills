@@ -234,7 +234,7 @@ def validate_dossier(data, base_dir=".", previous=None):
 
     reserved_sections = {"overview", "network", "questions", "archives", "timeline", "sources"}
     for row, path in tables["sections"]:
-        if isinstance(row.get("id"), str) and row["id"] in reserved_sections:
+        if isinstance(row.get("id"), str) and row["id"] in reserved_sections | {"companyMap", "synth", "operatingTrends", "foPaths", "foCompare", "scopeBox", "chronology", "readerData", "dossierData"}:
             error("reserved_section_id", path + ".id", "栏目 ID 与模板保留锚点冲突：" + row["id"])
     if "navigation" in meta:
         navigation = meta["navigation"]
@@ -437,6 +437,60 @@ def validate_dossier(data, base_dir=".", previous=None):
     ref_keys = {"sources": "sources", "source_ids": "sources", "entity_ids": "entities", "image_ids": "assets", "claim_ids": "claims", "input_claim_ids": "claims"}
     date_keys = {"date", "valid_from", "valid_to", "published_at", "observed_at", "as_of", "effective_at", "accessed_at", "captured_at", "snapshot_at"}
 
+    def trend_check(rows, path):
+        # One unit and one population per panel. Signed values are intentional.
+        if not isinstance(rows, list) or not rows:
+            error("trend_list", path, "趋势面板须为非空数组")
+            return
+        for i, panel in enumerate(rows):
+            pos = f"{path}[{i}]"
+            if not isinstance(panel, dict):
+                error("trend_panel", pos, "趋势面板须为对象")
+                continue
+            for key in ("title", "unit", "scope", "note"):
+                text_field(panel, pos, key)
+            if panel.get("style", "line") not in ("bar", "line", "waterfall"):
+                error("trend_style", pos, "图形须为 bar、line 或 waterfall")
+            digits = panel.get("decimals", 1)
+            if type(digits) is not int or not 0 <= digits <= 6:
+                error("trend_precision", pos, "小数位数须为 0–6 的整数")
+            points = panel.get("points")
+            if not isinstance(points, list) or len(points) < 2:
+                error("trend_points", pos, "至少列出两个观测位置")
+                continue
+            labels, observed = set(), 0
+            for j, pt in enumerate(points):
+                loc = f"{pos}.points[{j}]"
+                if not isinstance(pt, dict):
+                    error("trend_point", loc, "观测须为对象")
+                    continue
+                text_field(pt, loc, "label")
+                label = str(pt.get("label", "")).strip()
+                if label in labels:
+                    error("trend_duplicate", loc, "观测标签重复")
+                labels.add(label)
+                if "value" not in pt or (pt["value"] is not None and not finite_number(pt["value"])):
+                    error("trend_value", loc, "观测值须为有限数字或 null")
+                elif pt["value"] is not None:
+                    observed += 1
+                    if not isinstance(pt.get("sources"), list) or not pt["sources"]:
+                        error("trend_sources", loc, "每个观测值须有出处")
+            if panel.get("style") == "waterfall":
+                if not 3 <= len(points) <= 8 or observed != len(points):
+                    error("bridge_shape", pos, "瀑布图须有起点、1–6 个变动和终点，数值不可缺失")
+                else:
+                    for j, pt in enumerate(points):
+                        text_field(pt, f"{pos}.points[{j}]", "basis")
+                    # Numeric data must reconcile before formatting, not after rounding.
+                    try:
+                        diff = math.fsum([p["value"] for p in points[:-1]] + [-points[-1]["value"]])
+                    except OverflowError:
+                        diff = math.inf
+                    if abs(diff) > 1e-8:
+                        error("bridge_total", pos, "起点加全部变动与终点不符，先核对口径和未舍入原数")
+            if observed < 2:
+                error("trend_sparse", pos, "至少两个有来源的数值才能对照")
+
     def chart_check(chart, path):
         if not isinstance(chart, dict):
             error("chart_type", path, "chart 须为对象")
@@ -537,9 +591,11 @@ def validate_dossier(data, base_dir=".", previous=None):
                                 error("dangling_core", f"{child}[{index}]", "核心主体 ID 不存在：" + str(ident))
                 if key in date_keys:
                     date_check(value, child, key)
+                if path == "$" and key == "trends":
+                    trend_check(value, child)
                 if key == "chart":
                     chart_check(value, child)
-                if key == "table":
+                if key == "table" and not path.startswith("$.presentation.story.chapters["):
                     table_check(value, child)
                 if key == "percent" and value is not None:
                     if not finite_number(value) or not 0 <= value <= 100:
@@ -559,6 +615,85 @@ def validate_dossier(data, base_dir=".", previous=None):
                 walk(value, f"{path}[{index}]")
         elif isinstance(node, float) and not math.isfinite(node):
             error("nonfinite_number", path, "数值必须有限；未知使用 null")
+
+    if not errors and ("company" in meta or "presentation" in data):
+        from company_page import validate_presentation
+        try:
+            validate_presentation(data)
+        except (KeyError, ValueError, TypeError, AttributeError) as exc:
+            error("presentation", "$.presentation", str(exc))
+
+    # Focus panels use observations and edges already present in the case.
+    if "spotlight" in meta:
+        spot = meta["spotlight"]
+        path = "$.meta.spotlight"
+        if not isinstance(spot, dict):
+            error("focus_type", path, "导读须为对象")
+            spot = {}
+        for field in ("label", "sector"):
+            text_field(spot, path, field)
+        panels = spot.get("deck", [])
+        series = data.get("trends")
+        if not isinstance(panels, list):
+            error("focus_deck", path, "辅助读图须为数组")
+            panels = []
+        for j, panel in enumerate(panels):
+            key = f"{path}.deck[{j}]"
+            if not isinstance(panel, dict):
+                error("focus_type", key, "每项判断须为对象")
+                continue
+            for field in ("headline", "title", "caption", "check", "axis_title"):
+                text_field(panel, key, field)
+            if not isinstance(panel.get("sources"), list) or not panel["sources"]:
+                error("focus_sources", key, "辅助读图需附原始出处")
+            i = panel.get("trend")
+            if (type(i) is not int or not isinstance(series, list) or not 0 <= i < len(series)
+                    or not isinstance(series[i], dict) or series[i].get("style") not in ("bar", "line")):
+                error("focus_trend", key, "辅助读图需指定已有的折线或柱状指标序号")
+                continue
+            pts = series[i].get("points")
+            if not isinstance(pts, list) or any(
+                    not isinstance(p, dict) or not finite_number(p.get("value")) for p in pts):
+                error("focus_gap", key, "辅助读图选用各期数据齐备的指标，缺项保留在明细图")
+        links = {(e.get("from"), e.get("to")) for e, _ in tables["relationships"]
+                 if isinstance(e.get("from"), str) and isinstance(e.get("to"), str) and e.get("sources")
+                 and e.get("status", "current") in ("current", "historical")}
+        routes = spot.get("routes", [])
+        if not isinstance(routes, list):
+            error("focus_routes", path, "穿透路径须为数组")
+            routes = []
+        for j, r in enumerate(routes):
+            key = f"{path}.routes[{j}]"
+            nodes = r.get("nodes") if isinstance(r, dict) else None
+            if (not isinstance(nodes, list) or len(nodes) < 2
+                    or any(not isinstance(i, str) or i not in ids["entities"] for i in nodes)
+                    or len(set(nodes)) != len(nodes)
+                    or any((a, b) not in links and (b, a) not in links for a, b in zip(nodes, nodes[1:]))):
+                error("focus_route", key, "穿透路径须连续且逐段有来源，排除候选、断点和重复节点")
+            else:
+                text_field(r, key, "title")
+        if "contrast" in spot:
+            c = spot.get("contrast")
+            key = path + ".contrast"
+            if not isinstance(c, dict):
+                error("contrast_type", key, "对照测算须为对象")
+                c = {}
+            for field in ("title", "scope", "note", "unit", "kind"):
+                text_field(c, key, field)
+            labels, options = c.get("labels"), c.get("options")
+            if not isinstance(c.get("sources"), list) or not c["sources"]:
+                error("focus_sources", key, "测算须列示基准数据来源")
+            if (not isinstance(labels, list) or not labels or not isinstance(options, list)
+                    or len(options) < 2 or any(not isinstance(x, str) or not x for x in labels)):
+                error("contrast_options", key, "列出对照期及至少两组可比结果")
+            else:
+                for n, option in enumerate(options):
+                    if (not isinstance(option, list) or len(option) != 4 or not isinstance(option[1], list)
+                            or len(option[1]) != len(labels)
+                            or any(not finite_number(v) or v < 0 for v in option[1])
+                            or any(not isinstance(option[h], str) or not option[h].strip() for h in (0, 2, 3))):
+                        error("contrast_shape", f"{key}.options[{n}]", "各组须有名称、逐项非负数值、结果与解释")
+
 
     walk(data, "$")
 
@@ -681,7 +816,7 @@ def print_report(report, as_json=False):
     if as_json:
         print(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False))
         return
-    print("验证通过" if report["ok"] else "验证失败")
+    print("结构验证通过" if report["ok"] else "结构验证失败")
     labels = {"entities": "主体", "people": "人物", "companies": "公司", "products": "产品",
               "brands": "品牌", "entity_pairs": "主体配对", "relationship_facts": "关系事实",
               "sources": "来源", "images": "图片", "sections": "章节", "questions": "问题", "archives": "档案"}

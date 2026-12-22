@@ -81,8 +81,34 @@
     return table && arr(table.headers).length ? `<div class="table-scroll"><table class="fact-table"><thead><tr>${table.headers.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${arr(table.rows).map(row => `<tr>${arr(row.cells || row).map(cell => `<td>${esc(valueText(cell))}</td>`).join('')}${row.sources || row.claim_ids ? `<td>${refs(row.sources)}${claimLinks(row.claim_ids)}</td>` : ''}</tr>`).join('')}</tbody></table></div>` : '';
   }
   function images(ids, hero = false) {
-    return uniq(arr(ids)).map(id => A.get(id)).filter(a => a && /^data:image\/(?:png|jpe?g|gif|webp|avif|bmp|svg\+xml)(?:;[a-z0-9=+._-]+)*,/i.test(a.data_uri || '')).map(a => `<figure class="${hero ? 'hero-media' : 'evidence-image'}"><img src="${esc(a.data_uri)}" alt="${esc(a.alt || a.caption || '')}" ${hero ? '' : 'loading="lazy"'}><figcaption>${esc(a.caption || a.alt || '')}${refs(a.sources)}</figcaption></figure>`).join('');
+    return uniq(arr(ids)).map(id => A.get(id)).filter(a => a && /^data:image\/(?:png|jpe?g|gif|webp|avif|bmp|svg\+xml)(?:;[a-z0-9=+._-]+)*,/i.test(a.data_uri || '')).map(a => `<figure class="${hero ? 'hero-media' : 'evidence-image'}"><button type="button" class="image-open" aria-haspopup="dialog" aria-label="放大查看 ${esc(a.alt || a.caption || '图片')}"><img src="${esc(a.data_uri)}" alt="${esc(a.alt || a.caption || '')}" ${hero ? '' : 'loading="lazy"'}></button><figcaption>${esc(a.caption || a.alt || '')}${refs(a.sources)}</figcaption></figure>`).join('');
   }
+  function previewImage(button) {
+    const dialog = $('imageDialog'), pane = $('imagePane');
+    const image = button.querySelector('img').cloneNode();
+    image.loading = 'eager';
+    pane.replaceChildren(image);
+    $('imageCaption').replaceChildren(button.nextElementSibling.cloneNode(true));
+    pane.classList.remove('actual-size');
+    $('imageSize').textContent = '原尺寸';
+    dialog.showModal();
+    pane.scrollTo(0, 0);
+    updateLock();
+  }
+  $('imageSize').addEventListener('click', () => {
+    const pane = $('imagePane');
+    $('imageSize').textContent = pane.classList.toggle('actual-size') ? '适应宽度' : '原尺寸';
+    pane.focus();
+  });
+  $('closeImage').addEventListener('click', () => $('imageDialog').close());
+  $('imageDialog').addEventListener('click', event => {
+    if (event.target === $('imageDialog')) $('imageDialog').close();
+  });
+  $('imageDialog').addEventListener('close', () => {
+    $('imagePane').replaceChildren();
+    $('imageCaption').replaceChildren();
+    updateLock();
+  });
   function imageGrid(ids) { const html = images(ids); return html ? `<div class="image-grid">${html}</div>` : ''; }
   function renderBlock(block) {
     return `<article class="content-block${arr(block.steps).length || arr(block.image_ids).length || block.chart || block.table ? ' wide' : ''}">${block.title ? `<h3>${esc(block.title)}</h3>` : ''}${block.text ? text(block.text) : ''}${chartHtml(block.chart)}${tableHtml(block.table)}${arr(block.steps).length ? `<ol class="steps">${block.steps.map(step => `<li>${step.title ? `<h4>${esc(step.title)}</h4>` : ''}${step.text ? text(step.text) : ''}${refs(step.sources)}${claimLinks(step.claim_ids)}</li>`).join('')}</ol>` : ''}${imageGrid(block.image_ids)}${entityLinks(block.entity_ids)}${refs(block.sources)}${claimLinks(block.claim_ids)}</article>`;
@@ -154,21 +180,92 @@
 
   const title = meta.title || `${name(rootId)}｜背景调查`;
   document.title = title; document.documentElement.lang = meta.language || 'zh-CN';
-  $('reportTitle').textContent = title; $('reportSubtitle').textContent = meta.subtitle || '';
-  $('mobileTitle').textContent = root?.short_name || root?.name || title;
-  $('brandTitle').innerHTML = `${esc(root?.short_name || root?.name || '公司背景调查')}<small>人物 · 资本 · 业务</small>`;
-  $('reportDate').textContent = meta.as_of ? `截至 ${meta.as_of}` : '';
-  $('sidebarDate').textContent = meta.as_of || '公司背景调查';
-  $('sidebarCounts').textContent = `${E.size} 个主体 · ${S.size} 个来源`;
   $('footerTitle').textContent = [title, meta.as_of].filter(Boolean).join(' · ');
-  const heroImage = root ? images(arr(root.image_ids).slice(0, 1), true) : '';
-  $('heroMedia').innerHTML = heroImage || (root ? `<div class="hero-card"><span class="type-tag"><i class="dot" style="background:${color(rootId)}"></i>${esc(types[root.type] || root.type)}</span><h3>${esc(root.name)}</h3>${root.role ? text(root.role) : ''}${refs(root.sources)}<button class="entity-link" data-open-entity="${esc(rootId)}" style="margin-top:16px">完整主体档案 ↗</button></div>` : '');
-  $('judgment').innerHTML = `<span class="eyebrow">公司判断</span>${text(meta.summary || root?.summary || '现有资料尚未形成公司判断。')}`;
-  $('businessMetrics').innerHTML = arr(D.metrics).map(metric => `<article class="business-metric"><span>${esc(metric.label)}</span><strong>${esc(metric.value)}</strong>${metric.detail ? `<small>${esc(metric.detail)}</small>` : ''}${refs(metric.sources)}${claimLinks(metric.claim_ids)}</article>`).join('');
-  $('businessMetrics').hidden = !arr(D.metrics).length;
   $('reportStats').innerHTML = [[E.size,'个主体'],[pairs.length,'组主体连接'],[relationships.length,'条关系事实'],[S.size,'个来源']].map(([n,label]) => `<div class="stat"><strong>${n}</strong><span>${label}</span></div>`).join('');
+  // Each chart has one measured population. Data controls preserve the accessible table.
+  const trends = arr(D.trends);
+  // First and last bars are levels. Every intervening bar is a signed change.
+  function pointUnit(t,p) {
+    return t.style==='waterfall' && t.unit==='%' && p!==t.points[0] && p!==t.points[t.points.length-1] ? '百分点' : t.unit;
+  }
+  function waterfall(t,i,fmt) {
+    const pts=t.points, last=pts.length-1;
+    let running=0;
+    const steps=pts.map((p,k)=>{
+      const level=k===0||k===last, from=level?0:running;
+      running=from+p.value;
+      return {from,to:running,level,color:level?'#233f56':p.value<0?'#af462d':'#187261'};
+    });
+    const low=Math.min(0,...steps.map(s=>s.to)),high=Math.max(0,...steps.map(s=>s.to));
+    const width=Math.max(488,pts.length*94), dx=width/pts.length, bw=dx*.55;
+    const y=v=>34+126*(high-v)/(high-low||1);
+    const label=k=>(!steps[k].level&&pts[k].value>0?'+':'')+fmt(pts[k].value);
+    const svg=steps.map((s,k)=>{
+      const x=dx*(k+.5),a=y(s.from),b=y(s.to),p=pts[k];
+      return '<g text-anchor="middle"><title>'+esc(p.label+' '+label(k)+' '+pointUnit(t,p)+' · '+p.basis)+'</title>'+
+        (k===last?'':'<path d="M'+(x+bw/2)+' '+b+'h'+(dx-bw)+'" stroke="#92a0a6" stroke-dasharray="4 3"/>')+
+        '<rect x="'+(x-bw/2)+'" y="'+Math.min(a,b)+'" width="'+bw+'" height="'+Math.abs(a-b)+'" rx="2" fill="'+s.color+'"/>'+
+        '<text x="'+x+'" y="'+(Math.min(a,b)-10)+'" fill="'+s.color+'" font-weight="700">'+esc(label(k)+(t.unit==='%'&&s.level?'%':''))+'</text>'+
+        '<text x="'+x+'" y="193" fill="#405361">'+esc(p.label)+'</text></g>';
+    }).join('');
+    const buttons=pts.map((p,k)=>'<button type="button" data-step="'+k+'" data-series="'+i+'" aria-pressed="'+(k===1)+'">'+esc(p.label)+'</button>').join('');
+    return '<div class="eplot-graph waterfall"><svg viewBox="0 0 '+width+' 204" role="img" aria-label="'+esc(pts.map((p,k)=>p.label+' '+label(k)+pointUnit(t,p)).join('，'))+'"><path d="M0 '+y(0)+'H'+width+'" stroke="#94a4aa"/>'+svg+'</svg></div>'+
+      '<div class="step-tabs" role="group" aria-label="逐项核算">'+buttons+'</div><div class="step-basis" aria-live="polite">'+esc(pts[1].basis)+refs(pts[1].sources)+'</div>';
+  }
+  function showTrends() {
+    if (!trends.length) return;
+    const host = $('operatingTrends');
+    function panel(t,i) {
+      const pts=t.points, series=pts.map(p=>p.value).filter(v=>v!=null);
+      const lo=Math.min(0,...series), hi=Math.max(0,...series), span=hi-lo||1;
+      const fmt=v=>v==null?'—':v.toLocaleString('zh-CN',{minimumFractionDigits:t.decimals??1, maximumFractionDigits:t.decimals??1});
+      const x=j=>55+(j*398/(pts.length-1));
+      const y=v=>34+(hi-v)/span*122;
+      const bars=t.style==='bar', base=y(0), bar=Math.min(48,250/pts.length);
+      let path='',pen=false;
+      pts.forEach((p,j)=>{if(p.value==null){pen=false;return;} path+=(pen?' L':' M')+x(j)+' '+y(p.value);pen=true;});
+      const graph='<svg viewBox="0 0 508 203" role="img" aria-label="'+esc(t.title+'，单位'+t.unit+'。'+pts.map(p=>p.label+' '+fmt(p.value)).join('，'))+'">'+
+        [34,95,156].map(h=>'<path d="M20 '+h+'H488" stroke="#dee3e3" stroke-dasharray="3 5"/>').join('')+
+        '<path d="M20 '+base+'H488" stroke="#8e9b9e"/>'+
+        (bars?'':'<path d="'+path+'" stroke="currentColor" stroke-width="3" stroke-linejoin="round" fill="none"/>')+
+        pts.map((p,j)=>{
+          const xx=x(j),yy=y(p.value??0),color=j===pts.length-1?'#b44b32':'currentColor';
+          const shape=bars?'<rect x="'+(xx-bar/2)+'" y="'+Math.min(base,yy)+'" width="'+bar+'" height="'+Math.abs(base-yy)+'" rx="3" fill="'+color+'"/>':
+            '<circle cx="'+xx+'" cy="'+yy+'" r="5" fill="'+color+'" stroke="white" stroke-width="2"/>';
+          return '<g text-anchor="middle">'+(p.value==null?'':shape)+'<text x="'+xx+'" y="'+(yy+(p.value<0?19:-13))+'" fill="'+color+'" font-weight="700">'+esc(fmt(p.value))+'</text><text x="'+xx+'" y="195" fill="#546374">'+esc(p.label)+'</text></g>';
+        }).join('')+'</svg>';
+      const ratio=t.style==='waterfall'&&t.unit==='%';
+      const table='<div class="table-scroll"><table><thead><tr><th>观测</th><th>'+esc(ratio?'数值':t.unit)+'</th>'+(t.style==='waterfall'?'<th>计算依据</th>':'')+'<th>原始依据</th></tr></thead><tbody>'+pts.map(p=>'<tr><td>'+esc(p.label)+'</td><td>'+fmt(p.value)+(ratio?pointUnit(t,p):'')+'</td>'+(t.style==='waterfall'?'<td>'+esc(p.basis)+'</td>':'')+'<td>'+refs(p.sources)+'</td></tr>').join('')+'</tbody></table></div>';
+      return '<figure class="eplot" id="trend-'+i+'"><figcaption><span>'+pad(i+1)+' / '+esc(t.scope)+'</span><strong>'+esc(t.title)+'</strong><small>'+esc(ratio?'% / 百分点':t.unit)+'</small></figcaption>'+(t.style==='waterfall'?waterfall(t,i,fmt):'<div class="eplot-graph">'+graph+'</div>')+'<p>'+esc(t.note)+'</p><div class="eplot-base">'+refs(uniq(pts.flatMap(p=>arr(p.sources))))+'<button type="button" aria-expanded="false" aria-controls="plotValues'+i+'" data-show-values="'+i+'">查原数 ＋</button></div><div id="plotValues'+i+'" class="eplot-table" hidden>'+table+'</div></figure>';
+    }
+    host.innerHTML='<div class="plot-tools"><strong>经营指标</strong><button type="button" data-download-series>导出数据 ↓</button></div>'+trends.map(panel).join('');
+    host.addEventListener('click',ev=>{
+      const button=ev.target.closest('button');
+      if (!button) return;
+      if (button.hasAttribute('data-step')) {
+        const point=trends[+button.dataset.series].points[+button.dataset.step];
+        const group=button.closest('.step-tabs');
+        group.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+        group.nextElementSibling.innerHTML=esc(point.basis)+refs(point.sources);
+        return;
+      }
+      if (button.hasAttribute('data-show-values')) {
+        const table=$(button.getAttribute('aria-controls')); table.hidden=!table.hidden;
+        button.setAttribute('aria-expanded', String(!table.hidden)); button.textContent=table.hidden?'查原数 ＋':'收起 −'; return;
+      }
+      if (button.hasAttribute('data-download-series')) {
+        const rows=[['指标','范围','观测','数值','单位','出处','链接','说明','逐项计算']];
+        for(const t of trends) for(const p of t.points) rows.push([t.title,t.scope,p.label,p.value,pointUnit(t,p),arr(p.sources).join(' | '),arr(p.sources).map(id=>S.get(id)?.url).join(' | '),t.note,p.basis||'']);
+        const quote=v=>{let s=String(v??'');if(typeof v==='string'&&/^\s*[=+@-]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
+        const csv=rows.map(row=>row.map(quote).join(',')).join('\r\n');
+        const a=document.createElement('a');
+        a.href=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}));
+        a.download=(root?.short_name||'公司')+'-经营指标.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+      }
+    });
+  }
+  showTrends();
   $('findings').innerHTML = arr(D.findings).map((finding, i) => `<article class="finding" id="${esc(anchor('finding', finding.id || i))}"><span class="item-number">${pad(i + 1)}</span><h3>${esc(finding.title)}</h3>${text(finding.text)}${entityLinks(finding.entity_ids)}${refs(finding.sources)}${claimLinks(finding.claim_ids)}</article>`).join('');
-  $('readingEntries').innerHTML = sections.map((section, i) => `<a class="reading-entry" href="${href(section.id)}"><span>${pad(i + 1)}</span>${esc(section.title)}</a>`).join('');
   $('reportSections').innerHTML = sections.map((section, i) => `<section class="section" id="${esc(section.id)}" aria-labelledby="${esc(anchor('heading', section.id))}"><div class="section-head"><div><span class="eyebrow">${pad(i + 1)} · ${esc(section.kicker || '调查方向')}</span><h2 id="${esc(anchor('heading', section.id))}">${esc(section.title)}</h2></div></div>${section.intro ? `<p class="section-intro text">${esc(section.intro)}</p>` : ''}${renderBlocks(section.blocks)}</section>`).join('');
   $('questionKicker').textContent = `${questions.length} 个核心问题`;
   $('questionList').innerHTML = questions.map((q, i) => `<details class="question" id="${esc(anchor('question', q.id || i))}"${i === 0 ? ' open' : ''}><summary><span class="item-number">${pad(i + 1)}</span><span>${esc(q.question)}</span></summary><div class="question-body">${text(q.answer)}${refs(q.sources)}${claimLinks(q.claim_ids)}${q.why_it_matters ? `<div class="why"><strong>为什么重要</strong>${text(q.why_it_matters)}</div>` : ''}${arr(q.evidence).length ? `<ul class="evidence-list">${q.evidence.map(item => `<li>${esc(item.text)}${entityLinks(item.entity_ids)}${refs(item.sources)}${claimLinks(item.claim_ids)}</li>`).join('')}</ul>` : ''}</div></details>`).join('');
@@ -185,19 +282,37 @@
   if (unfiled.length) $('archiveList').insertAdjacentHTML('beforeend', `<details class="archive" id="other-entities"><summary><span><h3>${archives.length ? '其他主体档案' : '主体档案'}</h3><small>${unfiled.length} 个主体</small></span></summary><div class="archive-body">${archiveEntities(unfiled.map(e => e.id))}</div></details>`);
   $('archiveCount').textContent = `${E.size} 个主体 · 履历、字段、事实与直接关系`;
   $('timelineList').innerHTML = events.map((event, i) => `<article class="timeline-item" id="${esc(anchor('event', event.id || i))}"><time>${esc(event.date)}</time><h3>${esc(event.title)}</h3>${event.text ? text(event.text) : ''}${entityLinks(event.entity_ids)}${refs(event.sources)}${claimLinks(event.claim_ids)}</article>`).join('');
-  function sourceHtml(source) {
+  const sourceEntities = new Map();
+  function registerSources(ids, nodes) {
+    for (const sid of arr(ids)) {
+      if (!sourceEntities.has(sid)) sourceEntities.set(sid, new Set());
+      for (const id of nodes) if (E.has(id)) sourceEntities.get(sid).add(id);
+    }
+  }
+  for (const edge of relationships) registerSources(edge.sources, [edge.from, edge.to]);
+  for (const claim of C.values()) registerSources(claim.source_ids, arr(claim.entity_ids));
+  for (const entity of entities) registerSources(entity.sources, [entity.id]);
+  function sourceLocations(source) {
+    const ids = [...(sourceEntities.get(source.id) || [])];
+    if (!ids.length) return '';
+    const controls = ids.map(id => `<button class="entity-link" data-atlas-locate="${esc(id)}" data-atlas-source="${esc(source.id)}">图中查看 · ${esc(name(id))} ↗</button>`).join('');
+    const links = `<div class="entity-links profile-action">${controls}</div>`;
+    return ids.length > 3 ? `<details class="source-snapshots profile-action"><summary>图中查看相关主体 · ${ids.length}</summary>${links}</details>` : links;
+  }
+  function sourceHtml(source,i) {
     const url = safeUrl(source.url), sourceMeta = [sourceKinds[source.kind] || source.kind, source.publisher, source.published_at && `发布 ${source.published_at}`, source.effective_at && `生效 ${source.effective_at}`, source.as_of && `事实截至 ${source.as_of}`, (source.accessed_at || source.observed_at) && `访问 ${source.accessed_at || source.observed_at}`].filter(Boolean);
-    return `<article class="source-card" id="${esc(anchor('source', source.id))}" data-source-card="${esc(source.id)}" tabindex="-1"><div class="source-heading"><span class="source-id">${esc(source.id)}</span><h3>${esc(source.title)}</h3>${status(source.status)}</div><div class="source-meta">${sourceMeta.map(item => `<span>${esc(item)}</span>`).join('')}</div>${source.locator ? `<p class="source-locator">定位：${esc(source.locator)}</p>` : ''}${source.excerpt ? `<p class="source-excerpt">${esc(source.excerpt)}</p>` : ''}${url && !url.startsWith('#') ? `<a class="source-url" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(url)} ↗</a>` : source.url && !String(source.url).startsWith('#') ? `<span class="source-url">${esc(source.url)}</span>` : ''}${snapshots.some(s => s.source_id === source.id) ? `<details class="source-snapshots"><summary>证据存档 · ${snapshots.filter(s => s.source_id === source.id).length}</summary>${snapshots.filter(s => s.source_id === source.id).map(snapshotHtml).join('')}</details>` : ''}${source.origin_id && S.has(source.origin_id) ? `<div class="source-meta"><span>原始来源</span>${refs([source.origin_id])}</div>` : ''}</article>`;
+    return `<article class="source-card" ${i>15?"hidden":""} id="${esc(anchor('source', source.id))}" data-source-card="${esc(source.id)}" tabindex="-1"><div class="source-heading"><span class="source-id">${esc(source.id)}</span><h3>${esc(source.title)}</h3>${status(source.status)}</div><div class="source-meta">${sourceMeta.map(item => `<span>${esc(item)}</span>`).join('')}</div>${source.locator ? `<p class="source-locator">定位：${esc(source.locator)}</p>` : ''}${source.excerpt ? `<p class="source-excerpt">${esc(source.excerpt)}</p>` : ''}${url && !url.startsWith('#') ? `<a class="source-url" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(url)} ↗</a>` : source.url && !String(source.url).startsWith('#') ? `<span class="source-url">${esc(source.url)}</span>` : ''}${snapshots.some(s => s.source_id === source.id) ? `<details class="source-snapshots"><summary>证据存档 · ${snapshots.filter(s => s.source_id === source.id).length}</summary>${snapshots.filter(s => s.source_id === source.id).map(snapshotHtml).join('')}</details>` : ''}${source.origin_id && S.has(source.origin_id) ? `<div class="source-meta"><span>原始来源</span>${refs([source.origin_id])}</div>` : ''}${sourceLocations(source)}</article>`;
   }
   $('sourceList').innerHTML = sources.map(sourceHtml).join('');
   $('sourceCount').textContent = `${S.size} 个来源 · ${sources.filter(s => !s.origin_id).length} 个原始来源条目`;
   $('sourceSearchCount').textContent = `${S.size} 条`;
-  const autoNavItems = [{id:'overview',title:'公司判断'},{id:'network',title:'关系网络'},...sections.map(s => ({id:s.id,title:s.title})),...(questions.length ? [{id:'questions',title:'核心问题'}] : []),...(entities.length || archives.length ? [{id:'archives',title:'完整档案'}] : []),...(events.length ? [{id:'timeline',title:'时间线'}] : []),{id:'sources',title:'资料来源'}];
+  const autoNavItems = [{id:'overview',title:'公司全景'},{id:'network',title:'关系网络'},...sections.map(s => ({id:s.id,title:s.title})),...(questions.length ? [{id:'questions',title:'核心问题'}] : []),...(entities.length || archives.length ? [{id:'archives',title:'完整档案'}] : []),...(events.length ? [{id:'timeline',title:'时间线'}] : []),{id:'sources',title:'资料来源'}];
   const configuredNav = arr(meta.navigation).filter(item => item && typeof item.target === 'string' && $(item.target));
   const navItems = configuredNav.length ? configuredNav.map(item => ({id:item.target,title:item.label || item.target})) : autoNavItems;
-  $('reportNav').innerHTML = navItems.map((item, i) => `<a href="${href(item.id)}" data-nav="${esc(item.id)}"${i === 0 ? ' class="active"' : ''}><span>${pad(i + 1)}</span>${esc(item.title)}</a>`).join('');
+  $('readingEntries').innerHTML = navItems.map((item, i) => `<a class="reading-entry" href="${href(item.id)}"><span>${pad(i + 1)}</span>${esc(item.title)}</a>`).join('');
+
   $('questions').hidden = !questions.length; $('archives').hidden = !entities.length && !archives.length; $('timeline').hidden = !events.length;
-  if (!questions.length) document.querySelector('.hero-actions a[href="#questions"]').hidden = true;
+
 
   // Rooted, deterministic layout. Core IDs take priority; shared path nodes keep context visible.
   const coreIds = uniq([rootId,...arr(meta.core_ids)]).filter(id => E.has(id));
@@ -339,48 +454,50 @@
     if (!['core','all','near'].includes(next)) return;
     view = next; selectedPair = null; extra.clear();
     if (next === 'core' && !coreSet.has(selected)) selected = rootId;
-    document.querySelectorAll('[data-view]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.view === view)));
+    document.querySelectorAll('#networkPanel [data-view]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.view === view)));
     computeLayout();
   }
-  function updateLock() { document.body.classList.toggle('lock-scroll', expanded || $('dossierDialog').open || $('searchDialog').open || $('evidenceDialog').open); }
+  function updateLock() { document.body.classList.toggle('lock-scroll', expanded || $('imageDialog').open || $('dossierDialog').open || $('searchDialog').open || $('evidenceDialog').open); }
   function toggleFull(force) {
     expanded = typeof force === 'boolean' ? force : !expanded;
     $('networkPanel').classList.toggle('expanded', expanded); $('networkFull').textContent = expanded ? '退出全屏 ×' : '全屏 ↗';
     $('networkFull').setAttribute('aria-pressed', String(expanded)); updateLock(); requestAnimationFrame(fitGraph);
   }
   function showDialog() { if (!$('dossierDialog').open) $('dossierDialog').showModal(); $('dossierDialog').scrollTop = 0; updateLock(); }
+  function locations(id) {
+    return `<div class="entity-links profile-action"><button class="secondary" data-atlas-locate="${esc(id)}">在关系图中定位 ↗</button><button class="entity-link" data-locate="${esc(id)}">查看自由布局网络 ↗</button></div>`;
+  }
   function openDossier(id) {
     if (!E.has(id)) return;
     if ($('evidenceDialog').open) $('evidenceDialog').close();
-    $('dossierContent').innerHTML = `<div class="network-path">${pathHtml(id, 'open-entity')}</div>${entityIntro(id, true)}<button class="secondary profile-action" data-locate="${esc(id)}" style="margin-top:18px">在关系网络中定位 ↗</button>${entityBody(id)}`;
+    $('dossierContent').innerHTML = `<div class="network-path">${pathHtml(id, 'open-entity')}</div>${entityIntro(id, true)}${locations(id)}${entityBody(id)}`;
     showDialog();
   }
   function materialize(record) {
     const body = record.querySelector('[data-entity-body]');
     if (!body || body.dataset.loaded) return;
     const id = body.dataset.entityBody, entity = E.get(id);
-    body.innerHTML = `<p class="profile-summary text">${esc(entity.summary || '')}</p>${arr(entity.aliases).length ? `<p class="profile-alias">别名：${esc(entity.aliases.join(' · '))}</p>` : ''}${status(entity.status)}${refs(entity.sources)}<div class="network-path">${pathHtml(id, 'open-entity')}</div><button class="secondary profile-action" data-locate="${esc(id)}">在关系网络中定位 ↗</button>${entityBody(id)}`;
+    body.innerHTML = `<p class="profile-summary text">${esc(entity.summary || '')}</p>${arr(entity.aliases).length ? `<p class="profile-alias">别名：${esc(entity.aliases.join(' · '))}</p>` : ''}${status(entity.status)}${refs(entity.sources)}<div class="network-path">${pathHtml(id, 'open-entity')}</div>${locations(id)}${entityBody(id)}`;
     body.dataset.loaded = 'true';
   }
   function goTo(id) {
+    if ($('imageDialog').open) $('imageDialog').close();
     if ($('evidenceDialog').open) $('evidenceDialog').close();
     if ($('searchDialog').open) $('searchDialog').close();
     if ($('dossierDialog').open) $('dossierDialog').close();
     if (expanded) toggleFull(false);
     const target = $(id); if (!target) return;
+    target.closest('.fo-extra')?.expose?.(target);
     let node = target; while (node) { if (node.tagName === 'DETAILS') node.open = true; node = node.parentElement; }
-    requestAnimationFrame(() => target.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth',block:'start'}));
+    target.scrollIntoView({behavior:'instant',block:'start'});
   }
-  function filterSources() {
-    const query = $('sourceSearch').value.trim().toLocaleLowerCase(); let count = 0;
-    document.querySelectorAll('[data-source-card]').forEach(card => {
-      const s = S.get(card.dataset.sourceCard), matched = [s.id,s.title,s.publisher,s.url,s.kind,sourceKinds[s.kind],s.locator,s.excerpt].join(' ').toLocaleLowerCase().includes(query);
-      card.hidden = !matched; if (matched) count++;
-    });
-    $('sourceSearchCount').textContent = `${count} / ${S.size} 条`;
+  function revealSource(id) {
+    $('sourceSearch').value = '';
+    window.revealPage?.(id);
+    const key = anchor('source', id);
+    goTo(key);
+    $(key)?.focus({preventScroll:true});
   }
-  function revealSource(id) { $('sourceSearch').value = ''; filterSources(); const key = anchor('source', id); goTo(key); $(key)?.focus({preventScroll:true}); }
-  // Search highlighting is built from text nodes, so query strings never become markup.
   function appendHighlighted(container, value, query) {
     const string = String(value || ''), lower = string.toLocaleLowerCase(), needle = query.toLocaleLowerCase();
     let start = 0, at = lower.indexOf(needle);
@@ -392,24 +509,51 @@
     }
     container.append(document.createTextNode(string.slice(start)));
   }
-  const blockSearchText = block => [block.title,block.text,...arr(block.steps).flatMap(step => [step.title,step.text]),...arr(block.entity_ids).map(name),...arr(block.sources),...arr(block.image_ids).flatMap(id => [A.get(id)?.alt,A.get(id)?.caption])].filter(v => v != null).join(' ');
+  const blockSearchText = block => [block.title,block.text,block.chart?.title,block.chart?.unit,
+    ...arr(block.chart?.rows).flatMap(r=>[r.label,...arr(r.segments).flatMap(v=>[v.name,v.value])]),...arr(block.table?.headers),...arr(block.table?.rows).flatMap(r=>arr(r.cells)),...arr(block.steps).flatMap(step => [step.title,step.text]),...arr(block.entity_ids).map(name),...arr(block.sources),...arr(block.image_ids).flatMap(id => [A.get(id)?.alt,A.get(id)?.caption])].filter(v => v != null).join(' ');
   const searchIndex = [];
   function indexSearch(kind, id, label, heading, body, target) {
     searchIndex.push({kind,id,label,title:String(heading || ''),body:String(body || ''),target,key:[id,label,heading,body].join(' ').toLocaleLowerCase()});
   }
-  indexSearch('jump', 'overview', '公司判断', title, [meta.subtitle,meta.summary].filter(Boolean).join(' '), 'overview');
+  const reading = JSON.parse($('readerData').textContent), narrative=reading.story;
+  reading.calc.forEach((c,i)=>indexSearch('calc',String(i),'复算明细',c.name,
+    [c.scope,c.calculation,c.value,c.unit,...c.source_ids].join(' ')));
+  reading.open.forEach((c,i)=>indexSearch('open',String(i),'未决事项',c.name,
+    [c.id,c.area,c.q,c.known,...arr(c.refs)].join(' ')));
+  narrative.chapters.forEach((c,i)=>indexSearch('chapter',String(i),'主报告',c.title,
+    [c.intro,...c.parts.map(u=>u.text),...(c.table?.rows.flat()||[]),c.watch].join(' '),'roPage'+i));
+  if(narrative.headline)indexSearch('jump','synth','主报告',narrative.headline,narrative.lead,'synth');
+  const focal = meta.spotlight || {};
+  if(focal.contrast)indexSearch('jump','foCompare','对照测算',focal.contrast.title,
+      [focal.contrast.scope,...focal.contrast.options.flat(2)].join(' '),'foCompare');
+  arr(focal.routes).forEach((r,i)=>indexSearch('route',String(i),'关系路径',r.title,r.nodes.map(name).join(' '),'foPaths'));
+  arr(focal.deck).forEach((c,i)=>indexSearch('scene',String(i),'指标解读',c.title,[c.headline,c.caption,c.check].join(' '),'heroMedia'));
+  indexSearch('jump', 'overview', '公司判断', title, [meta.subtitle,meta.summary,meta.company?.headline,meta.company?.profile,meta.company?.summary].filter(Boolean).join(' '), 'overview');
   entities.forEach(entity => indexSearch('entity', entity.id, types[entity.type] || '主体', entity.name, [entity.short_name,entity.role,entity.summary,...arr(entity.aliases),...arr(entity.fields).flatMap(f => [f.label,valueText(f.value)]),...arr(entity.facts).flatMap(f => [f.date,f.text]),...arr(entity.career).flatMap(c => [c.date,c.title,c.text]),...arr(entity.sections).flatMap(s => [s.title,s.text]),...adj(entity.id).flatMap(e => [e.label,e.detail,e.date,e.percent != null ? `${e.percent}%` : '',name(other(e,entity.id))]),...entitySourceIds(entity)].filter(v => v != null).join(' ')));
-  sections.forEach(section => indexSearch('jump', section.id, '章节', section.title, [section.kicker,section.intro,...arr(section.blocks).map(blockSearchText)].filter(Boolean).join(' '), section.id));
+  trends.forEach((t,i)=>indexSearch('jump','trend-'+i,'经营指标',t.title,[t.scope,t.note,t.unit,...t.points.flatMap(p=>[p.label,p.value,p.basis,...arr(p.sources)])].join(' '),'trend-'+i));
+  sections.forEach((section,i)=>{
+    indexSearch('jump',section.id,'章节',section.title,[section.kicker,section.intro].filter(Boolean).join(' '),section.id);
+    const cards=$(section.id).querySelectorAll('.content-block');
+    arr(section.blocks).forEach((block,j)=>{
+      const el=cards[j];
+      if(!el)return;
+      el.id='block-'+i+'-'+j;
+      indexSearch('jump',el.id,'分析',block.chart?.title||block.title||section.title,blockSearchText(block),el.id);
+    });
+  });
+  arr(D.metrics).forEach((c,i)=>indexSearch('jump','metric-'+i,'指标',c.label,
+    [c.value,c.detail,...arr(c.sources)].join(' '),'businessMetrics'));
+  arr(D.findings).forEach((c,i)=>indexSearch('jump',c.id||i,'发现',c.title,c.text,anchor('finding',c.id||i)));
   questions.forEach((question, i) => indexSearch('jump', question.id || i, '问题', question.question, [question.answer,question.why_it_matters,...arr(question.evidence).map(blockSearchText),...arr(question.sources)].filter(Boolean).join(' '), anchor('question',question.id || i)));
   archives.forEach(archive => indexSearch('jump', archive.id, '档案', archive.title, [archive.intro,...arr(archive.blocks).map(blockSearchText),...arr(archive.entity_ids).map(name),...arr(archive.source_ids)].filter(Boolean).join(' '), anchor('archive',archive.id)));
-  sources.forEach(source => indexSearch('source', source.id, '来源', source.title, [source.id,sourceKinds[source.kind],source.publisher,source.published_at,source.observed_at,source.locator,source.excerpt,source.url].filter(Boolean).join(' ')));
+  sources.forEach(source => indexSearch('source', source.id, '来源', source.title, [source.id,sourceKinds[source.kind],source.publisher,source.published_at,source.observed_at,source.locator,source.excerpt,source.observation,source.url,reading.pool[source.id]?.note,reading.local[source.id]].filter(Boolean).join(' ')));
   arr(D.claims).forEach(claim => indexSearch('claim', claim.id, '核查依据', claim.text, [claim.kind,claim.locator,claim.reasoning,claim.as_of,...arr(claim.source_ids)].filter(Boolean).join(' ')));
   arr(D.findings).forEach((finding, i) => indexSearch('jump', finding.id || i, '关键发现', finding.title, [finding.text,...arr(finding.entity_ids).map(name),...arr(finding.sources)].filter(Boolean).join(' '), anchor('finding',finding.id || i)));
   events.forEach((event, i) => indexSearch('jump', event.id || i, '时间线', event.title, [event.date,event.text,...arr(event.entity_ids).map(name),...arr(event.sources)].filter(Boolean).join(' '), anchor('event',event.id || i)));
   function renderGlobalSearch() {
     const query = $('globalSearch').value.trim(), out = $('globalSearchResults'); out.replaceChildren();
     if (!query) {
-      $('globalSearchStatus').textContent = '搜索人物、公司、产品、正文、问题、档案与来源。';
+      $('globalSearchStatus').textContent = '搜索公司、人物、图表、正文、复算、未决事项与来源。';
       const note = document.createElement('p'); note.className = 'site-search-empty'; note.textContent = '输入主体名称、工作内容、事件或来源编号。'; out.append(note); return;
     }
     const q = query.toLocaleLowerCase(), matches = searchIndex.map((record, index) => ({record,index})).filter(({record}) => record.key.includes(q));
@@ -436,7 +580,12 @@
   function chooseGlobalResult(index) {
     const record = searchIndex[Number(index)]; if (!record) return;
     $('searchDialog').close();
-    if (record.kind === 'entity') openDossier(record.id);
+    if(record.kind==='calc'||record.kind==='open')window.roRecord(record.kind,+record.id);
+    else if (record.kind==='chapter') {window.roChap(+record.id);goTo(record.target);}
+    else if(record.kind==='route'||record.kind==='scene'){
+      document.querySelectorAll(record.kind==='route'?'#foPaths [data-route]':'#foTabs [data-scene]')[+record.id]?.click();
+      goTo(record.target);
+    } else if (record.kind === 'entity') openDossier(record.id);
     else if (record.kind === 'source') revealSource(record.id);
     else if (record.kind === 'claim') openClaims([record.id]);
     else {
@@ -482,26 +631,39 @@
     if (event.key === 'ArrowDown') { event.preventDefault(); buttons[(index + 1) % buttons.length]?.focus(); }
     if (event.key === 'ArrowUp') { event.preventDefault(); index > 0 ? buttons[index - 1].focus() : $('networkSearch').focus(); }
   });
-  $('sourceSearch').addEventListener('input', filterSources);
+
   document.addEventListener('toggle', event => { if (event.target.matches?.('[data-entity-record]') && event.target.open) materialize(event.target); }, true);
   document.addEventListener('click', event => {
     const target = event.target.closest('button,a');
     if (target) {
       const data = target.dataset;
-      if (data.globalResult !== undefined) chooseGlobalResult(data.globalResult);
+      if (target.classList.contains('image-open')) previewImage(target);
+      else if (data.globalResult !== undefined) chooseGlobalResult(data.globalResult);
       else if (data.claims !== undefined) openClaims(data.claims.split(','));
       else if (data.openEntity !== undefined) openDossier(data.openEntity);
       else if (data.selectEntity !== undefined) selectEntity(data.selectEntity);
-      else if (data.view) setView(data.view);
+      else if (data.view && target.closest('#networkPanel')) setView(data.view);
       else if (data.searchResult !== undefined) { selectEntity(data.searchResult); $('networkResults').hidden = true; $('networkSearch').value = ''; }
       else if (data.source !== undefined) { event.preventDefault(); revealSource(data.source); }
       else if (data.jump !== undefined) { event.preventDefault(); goTo(data.jump); }
-      else if (data.locate !== undefined) { if ($('dossierDialog').open) $('dossierDialog').close(); if (expanded) toggleFull(false); selectEntity(data.locate); goTo('network'); }
+      else if (data.atlasLocate !== undefined && E.has(data.atlasLocate)) {
+        event.preventDefault();
+        goTo('ia-54k');
+        $('ia-54k').dispatchEvent(new CustomEvent('atlas:locate',{detail:{id:data.atlasLocate,sourceId:data.atlasSource}}));
+      } else if (data.locate !== undefined) {
+        goTo('networkPanel');
+        selectEntity(data.locate);
+        requestAnimationFrame(fitGraph);
+      }
     }
     if (!event.target.closest('.network-search')) $('networkResults').hidden = true;
     if (event.target.closest('#reportNav a') || !$('sidebar').contains(event.target) && !event.target.closest('#menuToggle')) { $('sidebar').classList.remove('open'); $('menuToggle').setAttribute('aria-expanded', 'false'); }
   });
   $('menuToggle').addEventListener('click', () => { const open = $('sidebar').classList.toggle('open'); $('menuToggle').setAttribute('aria-expanded', String(open)); });
+  $('networkExtra').addEventListener('toggle', () => {
+    if ($('networkExtra').open) requestAnimationFrame(fitGraph);
+    else if (expanded) toggleFull(false);
+  });
   $('networkFull').addEventListener('click', () => toggleFull());
   $('zoomIn').addEventListener('click', () => zoom(.8)); $('zoomOut').addEventListener('click', () => zoom(1.25));
   $('fitGraph').addEventListener('click', fitGraph); $('resetGraph').addEventListener('click', () => { selected = rootId; setView('core'); });
@@ -511,6 +673,7 @@
   $('closeDossier').addEventListener('click', () => $('dossierDialog').close()); $('dossierDialog').addEventListener('close', updateLock);
   $('dossierDialog').addEventListener('click', event => { if (event.target !== $('dossierDialog')) return; const r = $('dossierDialog').getBoundingClientRect(); if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) $('dossierDialog').close(); });
   document.addEventListener('keydown', event => {
+    if (event.defaultPrevented || $('imageDialog').open || event.target.closest?.('#ia-54k')) return;
     if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey && !event.target.closest('input,textarea,[contenteditable="true"]')) { event.preventDefault(); openGlobalSearch(); return; }
     if (event.key !== 'Escape') return;
     if ($('evidenceDialog').open) { event.preventDefault(); $('evidenceDialog').close(); return; }
@@ -565,6 +728,7 @@
     document.querySelectorAll('[data-entity-record]').forEach(materialize);
     document.querySelectorAll('img').forEach(image => { image.loading = 'eager'; });
     printState.forEach(([el]) => { el.open = true; });
+    fitGraph();
   });
   window.addEventListener('afterprint', () => { if (printState) printState.forEach(([el,open]) => { el.open = open; }); printState = null; $('printEvidenceContent').replaceChildren(); requestAnimationFrame(fitGraph); });
   $('printReport').addEventListener('click', () => window.print());
