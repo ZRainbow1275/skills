@@ -137,3 +137,15 @@ Share a skill folder, ZIP, or `SKILL.md` with an AI agent, along with the reposi
 ## Thanks
 
 Thanks to the [Linux Do](https://linux.do) community for its help.
+
+<a id="support"></a>
+
+## Support & community
+
+I’m developing my own brand and have set up a WeChat group for friends who’ve been following my work and watching me grow.
+
+I’ll personally curate what I share and look after the discussions. I hope you’ll find thoughtful, original perspectives here and feel comfortable sharing a different point of view.
+
+If you’d like to join, search for my WeChat ID **`niceday1257`** or scan the QR code below to add me as a friend. Let me know you’re interested, and I’ll invite you to the group.
+
+<img src="assets/wechat.jpg" alt="Scan to add me as a friend on WeChat. WeChat ID: niceday1257" width="260">
