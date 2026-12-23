@@ -12,6 +12,7 @@
 <p align="center">
   <a href="#categories">分类导航</a> &nbsp; · &nbsp;
   <a href="#skills">技能目录</a> &nbsp; · &nbsp;
+  <a href="#updates">更新记录</a> &nbsp; · &nbsp;
   <a href="#previews">作品预览</a> &nbsp; · &nbsp;
   <a href="#maintain">添加与维护</a>
 </p>
@@ -79,15 +80,37 @@
 | --- | --- | --- | --- |
 | [公司调查](skills/investigation/) | [公司深度背景调查](skills/investigation/company-background-investigation/SKILL.md) | 核验公司主体、人物、股权、资金与产品运营，为入职、合作和投资研究建立可追溯的事实基础。 | 离线交互式 HTML、四种关系视图、结构化调查数据与证据清单 |
 
-### 公司深度背景调查 2.0 更新
+<a id="updates"></a>
 
-1. 加强国内搜索功能，支持小红书、微信公众号、知乎、今日头条、企查查、天眼查等国内社交信息平台。
-2. 加强信息可视化，增加「版图」、「剖面」、「轨迹」视图，让公司间的关系更加明确清晰。
-3. 优化调查 SOP，更加细致与完善，细化调查内容与原件反馈。
-4. 优化上手指引。
-5. 支持 MCP、Skills 的接入，并加强可拓展性。
+## 更新记录
 
-**开始调查**：请说明目标公司、调查目的和每家公司要采集的去重全文篇数。检索国内平台可复用宿主已授权的搜索工具或 MCP；使用 `collect` 或 `resume` 采集时，需另装配套 Skill `research-cn-platforms`，并按平台要求登录。已有材料可直接核读。详见[接入说明](skills/investigation/company-background-investigation/references/runtime-adapters.md)。
+### 公司深度背景调查 · 版本时间线
+
+- **2026-12-23**　[**2.0**](https://github.com/ZRainbow1275/skills/commit/5636a03bed16a83f585022e54e9ee7c6642a58ab)　扩展国内搜索，细化十二步尽调流程，新增四种联动视图。同期上线华发集团与追觅科技两份交互报告。
+- **2026-11-17**　[**1.0**](https://github.com/ZRainbow1275/skills/commit/9176067303da20996ac3057f71da173de799f5d2)　首次收录公司调查 Skill，提供离线交互报告、关系图谱、结构化数据与证据清单，展示 DeepSeek、Tipsy 和 MiniMax 三个案例。
+
+### 2.0 · 十二项升级
+
+| 升级方向 | 主要增强 |
+| --- | --- |
+| **01 国内搜索能力** | 增加 16 项平台与来源配置，覆盖小红书、微信公众号、知乎、今日头条、企查查、天眼查等。 |
+| **02 上手与成本控制** | 启动采集前确认调查范围、目标公司和每家公司核读篇数，控制检索规模与资源投入。 |
+| **03 专业尽调 SOP** | 细化为十二步调查流程，引入交叉验证、反向调查、异常样本核查和证据追踪。 |
+| **04 信息可视化** | 新增板图、剖面、轨迹、关系网四种联动视图，保留原有自由拖动网络。 |
+| **05 行业自适应调查** | 根据企业经营模式调整调查栏目，支持制造、软件、投资、地产、水产、土地租赁等业务。 |
+| **06 产品与团队研究** | 在关系图谱下设置独立的「业务与团队」入口，展示产品、渠道、人物、履历与组织变化。 |
+| **07 问题与案例追踪** | 记录事件起因、发展、回应、最新进展、证据分歧和下一步核查方向。 |
+| **08 财务分析与复算** | 增加瀑布图、原数表、金额复算、经营差异拆解和多情景分析。 |
+| **09 原始证据呈现** | 支持报告原页、局部裁图、重点标注、图片放大和来源定位。 |
+| **10 UI 与 UX 重构** | 公司主体首页、品牌图片、组件化按钮、移动端适配、键盘操作及统一视觉层级。 |
+| **11 MCP 与工具扩展** | 增加 MCP、CLI、API 和 OpenCLI 等接入路径，按平台授权条件使用。 |
+| **12 工程化与品牌体系** | 增加运行脚本、测试、示例、验收规范及统一的方寒 Skills 品牌署名。 |
+
+**试用四种视图**：华发集团的[板图（界面名「版图」）](https://research.zrainbow1257.com/reports/huafa-group/read/?view=board#network)和[剖面](https://research.zrainbow1257.com/reports/huafa-group/read/?view=slice#network) · 追觅科技的[轨迹](https://research.zrainbow1257.com/reports/dreame/read/?view=trace#network)和[关系网](https://research.zrainbow1257.com/reports/dreame/read/?view=net#network)
+
+**开始调查**：说明目标公司、调查目的、范围和每家公司要核读的去重全文篇数。已有材料可以直接核读。详见[十二步尽调 SOP](skills/investigation/company-background-investigation/references/deep-investigation-sop.md)。
+
+**国内平台接入**：可复用宿主已授权的搜索工具或 MCP。使用 `collect` 或 `resume` 采集时，需另装配套 Skill `research-cn-platforms`，并按平台要求登录。详见[接入说明](skills/investigation/company-background-investigation/references/runtime-adapters.md)。
 
 <a id="previews"></a>
 

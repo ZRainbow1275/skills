@@ -12,6 +12,7 @@
 <p align="center">
   <a href="#categories">Categories</a> &nbsp; · &nbsp;
   <a href="#skills">Skill catalog</a> &nbsp; · &nbsp;
+  <a href="#updates">Updates</a> &nbsp; · &nbsp;
   <a href="#previews">Previews</a> &nbsp; · &nbsp;
   <a href="#maintain">Contribute</a>
 </p>
@@ -79,15 +80,37 @@
 | --- | --- | --- | --- |
 | [Company Investigations](skills/investigation/) | [Company Background Investigation](skills/investigation/company-background-investigation/SKILL.md) | Verify company identities, key people, ownership, funding, and product operations to support employment, partnership, and investment research. | Offline interactive HTML, four relationship views, structured research data, and an evidence manifest |
 
-### What's new in Company Background Investigation 2.0
+<a id="updates"></a>
 
-1. Search more Chinese platforms, including Xiaohongshu, WeChat Official Accounts, Zhihu, Toutiao, Qichacha, and Tianyancha.
-2. Three new views make it easier to see how companies are connected: Map (版图), Cross-section (剖面), and Trace (轨迹).
-3. The revised investigation SOP specifies what to investigate and how to report findings from original documents.
-4. The getting-started guide is easier to follow.
-5. Extend the workflow with MCP tools and other Skills.
+## Release notes
 
-**Getting started**: Specify the target companies, the purpose of the investigation, and how many unique full-text documents to collect per company. To search Chinese platforms, use search tools or MCP connections authorized by your host. To run `collect` or `resume`, install the companion Skill `research-cn-platforms` separately and sign in where required. You can review existing files directly. See the [setup guide](skills/investigation/company-background-investigation/references/runtime-adapters.md).
+### Company Background Investigation · Release timeline
+
+- **2026-12-23**　[**2.0**](https://github.com/ZRainbow1275/skills/commit/5636a03bed16a83f585022e54e9ee7c6642a58ab)　Expanded search across Chinese platforms, introduced a 12-step due diligence workflow and added four linked views. The release includes interactive reports on Huafa Group and Dreame Technology.
+- **2026-11-17**　[**1.0**](https://github.com/ZRainbow1275/skills/commit/9176067303da20996ac3057f71da173de799f5d2)　The first release included offline interactive reports, relationship graphs, structured data and evidence manifests, with examples covering DeepSeek, Tipsy and MiniMax.
+
+### 2.0 · Twelve upgrades
+
+| Area | What changed |
+| --- | --- |
+| **01 Search in China** | Added 16 platform and source configurations covering Xiaohongshu, WeChat Official Accounts, Zhihu, Toutiao, Qichacha, Tianyancha and other sources. |
+| **02 Setup and cost control** | Confirm the scope, target companies and number of full-text documents to review per company before collection begins. This sets the search budget. |
+| **03 Due diligence SOP** | The 12-step workflow adds cross-checks, investigation from the counterparty’s perspective, review of outliers and evidence tracking. |
+| **04 Data visualization** | Four linked views — Map, Cross-section, Trace and Network — complement the original free-form graph with draggable nodes. |
+| **05 Industry-specific research** | Report sections adapt to business models including manufacturing, software, investment, real estate, aquaculture and land leasing. |
+| **06 Products and teams** | A dedicated Business & Teams section below the relationship graph covers products, channels, key people, career histories and organizational changes. |
+| **07 Issues and cases** | Trace each issue from its origins through responses and recent developments. See where sources disagree and what to check next. |
+| **08 Financial analysis** | Added waterfall charts, underlying figures, reproducible calculations, breakdowns of operating variances and scenario analysis. |
+| **09 Original evidence** | Inspect full report pages, cropped details and highlights. Enlarge images and jump to the cited passage. |
+| **10 UI and UX redesign** | Redesigned company homepages with brand imagery, reusable controls, mobile layouts, keyboard navigation and a consistent visual hierarchy. |
+| **11 MCP and tool integrations** | Connect through MCP, the CLI, APIs or OpenCLI, subject to each platform’s permissions. |
+| **12 Engineering and branding** | Added scripts, tests, examples, acceptance criteria and consistent Fang Han Skills attribution. |
+
+**Try the four views**: Huafa Group’s [Map](https://research.zrainbow1257.com/reports/huafa-group/read/?view=board#network) and [Cross-section](https://research.zrainbow1257.com/reports/huafa-group/read/?view=slice#network) · Dreame Technology’s [Trace](https://research.zrainbow1257.com/reports/dreame/read/?view=trace#network) and [Network](https://research.zrainbow1257.com/reports/dreame/read/?view=net#network)
+
+**Getting started**: Specify the target companies, purpose, scope and number of unique full-text documents to review per company. You can review existing files directly. See the [12-step due diligence SOP](skills/investigation/company-background-investigation/references/deep-investigation-sop.md).
+
+**Chinese platform access**: Use search tools or MCP connections authorized by your host. To run `collect` or `resume`, install the companion Skill `research-cn-platforms` separately and sign in where required. See the [setup guide](skills/investigation/company-background-investigation/references/runtime-adapters.md).
 
 <a id="previews"></a>
 
