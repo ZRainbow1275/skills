@@ -78,11 +78,16 @@
 
 | 分类 | Skill | 解决的问题 | 产出 |
 | --- | --- | --- | --- |
+| [公司与产品运营](skills/operations/) | [产业情报](skills/operations/build-industry-intelligence/SKILL.md) | 追踪不同市场的产品增长、竞品动向与用户需求，用原始资料核对判断。 | 离线交互式 HTML 周报、数据表、SVG 图表与来源索引 |
 | [公司调查](skills/investigation/) | [公司深度背景调查](skills/investigation/company-background-investigation/SKILL.md) | 核验公司主体、人物、股权、资金与产品运营，为入职、合作和投资研究建立可追溯的事实基础。 | 离线交互式 HTML、四种关系视图、结构化调查数据与证据清单 |
 
 <a id="updates"></a>
 
 ## 更新记录
+
+### 产业情报 · 首次收录
+
+- **2026-12-24**　试着说「我想研究乘用车行业」。Skill 会先问你关注哪个市场、哪段时间、要做什么决策和打算精读多少篇不同的原文，再编制周报、月报或专题报告。见[任务示例](skills/operations/build-industry-intelligence/references/prompts.md)。
 
 ### 公司深度背景调查 · 版本时间线
 
@@ -115,6 +120,16 @@
 <a id="previews"></a>
 
 ## 作品预览
+
+### [产业情报](skills/operations/build-industry-intelligence/SKILL.md)
+
+在《中国乘用车产业周报》的车型热力图中切换规模与增速，再到原件馆核对原数表。打开《AIRP 产业周报》，对比产品的安装增长与收入估算，再看 Tipsy 的四组广告素材。
+
+[![中国乘用车产业周报：本周判断与零售、批发增量瀑布图](assets/previews/build-industry-intelligence.png)](skills/operations/build-industry-intelligence/SKILL.md)
+
+Skill 支持离线出刊。以下两期公开周报仅供在线阅读：
+
+[中国乘用车产业周报（2026 年 12 月 14–20 日）](https://research.zrainbow1257.com/reports/auto-20261220/) · [AIRP 产业周报（2026 年 11 月 30 日–12 月 6 日）](https://research.zrainbow1257.com/reports/airp-weekly-20261206/)
 
 ### [公司深度背景调查](skills/investigation/company-background-investigation/SKILL.md)
 

@@ -1,0 +1,512 @@
+{
+  "schema": "industry.evidence/1",
+  "demo": true,
+  "synthetic": true,
+  "plan": {
+    "domain": "airp",
+    "mode": "full",
+    "timezone": "Asia/Shanghai",
+    "period_start": "2026-11-30T00:00:00+08:00",
+    "period_end": "2026-12-07T00:00:00+08:00",
+    "as_of": "2026-12-08T10:00:00+08:00",
+    "article_target": 2,
+    "target_basis": "全合成演示。两份独立正文，两站各两条明细。与任何真实企业、平台和行业数据无关。",
+    "sites": [
+      "scene.invalid",
+      "reading.invalid"
+    ],
+    "object_frames": [
+      {
+        "frame_id": "f1",
+        "site": "scene.invalid",
+        "category": "popular",
+        "minimum": 2,
+        "head_n": 1
+      },
+      {
+        "frame_id": "f2",
+        "site": "reading.invalid",
+        "category": "popular",
+        "minimum": 2,
+        "head_n": 1
+      }
+    ],
+    "creative_min_n": 5
+  },
+  "articles": [
+    {
+      "id": "a1",
+      "kind": "notice",
+      "status": "full",
+      "url": "https://venue.invalid/a1",
+      "title": "甲馆公告（合成）",
+      "published_at": "2026-12-02T00:00:00+08:00",
+      "captured_at": "2026-12-07T18:00:00+08:00",
+      "upstream_id": "venue",
+      "work_id": "w1",
+      "read": {
+        "locator": "全篇 · 正文首尾",
+        "finding": "甲馆入口开放两天",
+        "reader": "synthetic-fixture"
+      },
+      "body": "这是合成公告。甲馆的演示入口开放两天，星期五关闭。",
+      "body_sha256": "03416c0c6305bbe44ccd72e3742a486b18d76c8ed4d723e8b1a880159963a002"
+    },
+    {
+      "id": "a2",
+      "kind": "report",
+      "status": "full",
+      "url": "https://panel.invalid/a2",
+      "title": "乙馆报告（合成）",
+      "published_at": "2026-12-03T00:00:00+08:00",
+      "captured_at": "2026-12-07T18:00:00+08:00",
+      "upstream_id": "panel",
+      "work_id": "w2",
+      "read": {
+        "locator": "全篇 · 正文首尾",
+        "finding": "乙馆入口延长一天",
+        "reader": "synthetic-fixture"
+      },
+      "body": "这是合成报告。乙馆周五延长入口开放时间一天。",
+      "body_sha256": "2c3e7496d341611296c0e1c4607a6025263eda0adbd766aaa879662137ad53d1"
+    },
+    {
+      "id": "a3",
+      "kind": "article",
+      "status": "full",
+      "url": "https://venue.invalid/a3",
+      "title": "甲馆公告的镜像（合成）",
+      "published_at": "2026-12-03T00:00:00+08:00",
+      "captured_at": "2026-12-07T18:00:00+08:00",
+      "upstream_id": "venue",
+      "work_id": "mirror",
+      "read": {
+        "locator": "全篇 · 正文首尾",
+        "finding": "转载甲馆公告",
+        "reader": "synthetic-fixture"
+      },
+      "body": "这是合成公告。甲馆的演示入口开放两天，星期五关闭。",
+      "body_sha256": "03416c0c6305bbe44ccd72e3742a486b18d76c8ed4d723e8b1a880159963a002"
+    },
+    {
+      "id": "a4",
+      "kind": "article",
+      "status": "full",
+      "url": "https://venue.invalid/a4",
+      "title": "Translation of mock notice",
+      "published_at": "2026-12-04T00:00:00+08:00",
+      "captured_at": "2026-12-07T18:00:00+08:00",
+      "upstream_id": "venue",
+      "work_id": "w1",
+      "read": {
+        "locator": "全篇 · 正文首尾",
+        "finding": "合成译文，星期五关闭",
+        "reader": "synthetic-fixture"
+      },
+      "body": "Synthetic. Hall A will be open for two days and close on Friday.",
+      "body_sha256": "58ab73a3eef965735c8173df42d0c889b952cf235d94af68dfc340f67acec47c"
+    },
+    {
+      "id": "table",
+      "kind": "data",
+      "status": "page_verified",
+      "url": "https://panel.invalid/table",
+      "title": "合成测量表",
+      "published_at": "2026-12-07T16:00:00+08:00",
+      "captured_at": "2026-12-07T18:00:00+08:00",
+      "upstream_id": "panel",
+      "work_id": "t1",
+      "read": {
+        "locator": "合成数据表 · A2:Z40",
+        "finding": "包含两馆读数与六个模拟素材展示值",
+        "reader": "synthetic-fixture"
+      }
+    },
+    {
+      "id": "r1",
+      "kind": "review",
+      "status": "page_verified",
+      "url": "https://review.invalid/r1",
+      "title": "合成评论",
+      "published_at": "2026-12-05T00:00:00+08:00",
+      "captured_at": "2026-12-07T18:00:00+08:00",
+      "upstream_id": "review",
+      "work_id": "rev1",
+      "read": {
+        "locator": "合成数据表 · A2:Z40",
+        "finding": "演示入场路径太长",
+        "reader": "synthetic-fixture"
+      }
+    },
+    {
+      "id": "s1",
+      "kind": "index",
+      "status": "lead",
+      "url": "https://index.invalid/s1",
+      "captured_at": "2026-12-06T00:00:00+08:00"
+    }
+  ],
+  "objects": [
+    {
+      "id": "o1",
+      "frame_id": "f1",
+      "native_id": "1",
+      "rank": 1,
+      "url": "https://scene.invalid/objects/1",
+      "captured_at": "2026-12-06T09:00:00+08:00",
+      "status": "coded",
+      "tags": [
+        "悬疑"
+      ],
+      "note": "信箱里出现了另一把钥匙",
+      "show": true,
+      "creator_id": "creator1",
+      "show_reason": "跨题材比较首句（合成）"
+    },
+    {
+      "id": "o2",
+      "frame_id": "f1",
+      "native_id": "2",
+      "rank": 2,
+      "url": "https://scene.invalid/objects/2",
+      "captured_at": "2026-12-06T09:00:00+08:00",
+      "status": "coded",
+      "tags": [
+        "日常"
+      ],
+      "note": "晚班列车上遇见老同学",
+      "show": false,
+      "creator_id": "creator1"
+    },
+    {
+      "id": "o3",
+      "frame_id": "f1",
+      "native_id": "2",
+      "rank": 3,
+      "url": "https://scene.invalid/objects/2",
+      "captured_at": "2026-12-06T09:00:00+08:00",
+      "status": "coded",
+      "tags": [
+        "日常"
+      ],
+      "note": "同一卡片在下一页出现",
+      "show": false,
+      "creator_id": "creator1"
+    },
+    {
+      "id": "o4",
+      "frame_id": "f2",
+      "native_id": "1",
+      "rank": 1,
+      "url": "https://reading.invalid/objects/1",
+      "captured_at": "2026-12-06T09:00:00+08:00",
+      "status": "coded",
+      "tags": [
+        "科幻"
+      ],
+      "note": "加密频道传来自己的声音",
+      "show": true,
+      "creator_id": "creator1",
+      "show_reason": "跨题材比较首句（合成）"
+    },
+    {
+      "id": "o5",
+      "frame_id": "f2",
+      "native_id": "2",
+      "rank": 2,
+      "url": "https://reading.invalid/objects/2",
+      "captured_at": "2026-12-06T09:00:00+08:00",
+      "status": "coded",
+      "tags": [
+        "音乐"
+      ],
+      "note": "把最后一句歌词留给读者",
+      "show": false,
+      "creator_id": "creator2"
+    },
+    {
+      "id": "o6",
+      "frame_id": "f2",
+      "status": "slot",
+      "captured_at": "2026-12-06T09:00:00+08:00"
+    }
+  ],
+  "metrics": [
+    {
+      "id": "m1",
+      "product": "甲馆",
+      "market": "ZZ",
+      "platform": "合成票务",
+      "provider": "合成面板",
+      "metric": "累计票券",
+      "definition": "累计票券数 v1",
+      "unit": "张",
+      "kind": "stock",
+      "start": "2026-11-30T00:00:00+08:00",
+      "end": "2026-12-07T00:00:00+08:00",
+      "before": 10000,
+      "after": 11000,
+      "sources": [
+        "table"
+      ],
+      "additive": true
+    },
+    {
+      "id": "m2",
+      "product": "乙馆",
+      "market": "ZZ",
+      "platform": "合成票务",
+      "provider": "合成面板",
+      "metric": "累计票券",
+      "definition": "累计票券数 v1",
+      "unit": "张",
+      "kind": "stock",
+      "start": "2026-11-30T00:00:00+08:00",
+      "end": "2026-12-07T00:00:00+08:00",
+      "before": 10,
+      "after": 50,
+      "sources": [
+        "table"
+      ],
+      "additive": true
+    },
+    {
+      "id": "m3",
+      "product": "甲馆",
+      "market": "ZZ",
+      "platform": "合成票务",
+      "provider": "合成面板",
+      "metric": "每周入馆",
+      "definition": "实际核销 v1",
+      "unit": "人次",
+      "kind": "flow",
+      "start": "2026-11-30T00:00:00+08:00",
+      "end": "2026-12-07T00:00:00+08:00",
+      "before": 700,
+      "after": 840,
+      "sources": [
+        "table"
+      ],
+      "prev_start": "2026-11-23T00:00:00+08:00"
+    },
+    {
+      "id": "m4",
+      "product": "甲馆",
+      "market": "ZZ",
+      "platform": "合成票务",
+      "provider": "合成面板",
+      "metric": "票券核销率",
+      "definition": "同一周领票人群 v1",
+      "unit": "比例",
+      "kind": "rate",
+      "start": "2026-11-30T00:00:00+08:00",
+      "end": "2026-12-07T00:00:00+08:00",
+      "before": 10,
+      "after": 24,
+      "sources": [
+        "table"
+      ],
+      "prev_start": "2026-11-23T00:00:00+08:00",
+      "before_den": 50,
+      "after_den": 80
+    },
+    {
+      "id": "m5",
+      "product": "甲馆",
+      "market": "ZZ",
+      "platform": "合成票务",
+      "provider": "合成面板",
+      "metric": "免费榜",
+      "definition": "文化榜 v2",
+      "unit": "位",
+      "kind": "rank",
+      "start": "2026-11-30T00:00:00+08:00",
+      "end": "2026-12-07T00:00:00+08:00",
+      "before": 12,
+      "after": 7,
+      "sources": [
+        "table"
+      ]
+    },
+    {
+      "id": "m6",
+      "product": "乙馆",
+      "market": "ZZ",
+      "platform": "合成票务",
+      "provider": "合成面板",
+      "metric": "免费榜",
+      "definition": "文化榜 v2",
+      "unit": "位",
+      "kind": "rank",
+      "start": "2026-11-30T00:00:00+08:00",
+      "end": "2026-12-07T00:00:00+08:00",
+      "before": null,
+      "after": 2,
+      "sources": [
+        "table"
+      ]
+    },
+    {
+      "id": "m7",
+      "product": "丙馆",
+      "market": "ZZ",
+      "platform": "合成票务",
+      "provider": "合成面板",
+      "metric": "累计票券",
+      "definition": "累计票券数 v1",
+      "unit": "张",
+      "kind": "stock",
+      "start": "2026-11-30T00:00:00+08:00",
+      "end": "2026-12-07T00:00:00+08:00",
+      "before": 0,
+      "after": 200,
+      "sources": [
+        "table"
+      ],
+      "additive": true
+    }
+  ],
+  "creatives": [
+    {
+      "id": "c1",
+      "native_id": "p1",
+      "family_id": "scene-1",
+      "product": "甲馆",
+      "platform": "合成短片站",
+      "market": "ZZ",
+      "format": "短片",
+      "distribution": "organic",
+      "metric": "播放启动次数 v1",
+      "cohort": "同量级机构账号·预注册全量发布框·本周",
+      "published_at": "2026-12-04T01:00:00+08:00",
+      "observed_at": "2026-12-05T01:00:00+08:00",
+      "value": 100,
+      "sources": [
+        "table"
+      ],
+      "direction": "higher",
+      "selection": "panel"
+    },
+    {
+      "id": "c2",
+      "native_id": "p2",
+      "family_id": "scene-2",
+      "product": "甲馆",
+      "platform": "合成短片站",
+      "market": "ZZ",
+      "format": "短片",
+      "distribution": "organic",
+      "metric": "播放启动次数 v1",
+      "cohort": "同量级机构账号·预注册全量发布框·本周",
+      "published_at": "2026-12-04T02:00:00+08:00",
+      "observed_at": "2026-12-05T02:00:00+08:00",
+      "value": 80,
+      "sources": [
+        "table"
+      ],
+      "direction": "higher",
+      "selection": "panel"
+    },
+    {
+      "id": "c3",
+      "native_id": "p3",
+      "family_id": "scene-3",
+      "product": "乙馆",
+      "platform": "合成短片站",
+      "market": "ZZ",
+      "format": "短片",
+      "distribution": "organic",
+      "metric": "播放启动次数 v1",
+      "cohort": "同量级机构账号·预注册全量发布框·本周",
+      "published_at": "2026-12-04T03:00:00+08:00",
+      "observed_at": "2026-12-05T03:00:00+08:00",
+      "value": 80,
+      "sources": [
+        "table"
+      ],
+      "direction": "higher",
+      "selection": "panel"
+    },
+    {
+      "id": "c4",
+      "native_id": "p4",
+      "family_id": "scene-4",
+      "product": "乙馆",
+      "platform": "合成短片站",
+      "market": "ZZ",
+      "format": "短片",
+      "distribution": "organic",
+      "metric": "播放启动次数 v1",
+      "cohort": "同量级机构账号·预注册全量发布框·本周",
+      "published_at": "2026-12-04T04:00:00+08:00",
+      "observed_at": "2026-12-05T04:00:00+08:00",
+      "value": 45,
+      "sources": [
+        "table"
+      ],
+      "direction": "higher",
+      "selection": "panel"
+    },
+    {
+      "id": "c5",
+      "native_id": "p5",
+      "family_id": "scene-5",
+      "product": "乙馆",
+      "platform": "合成短片站",
+      "market": "ZZ",
+      "format": "短片",
+      "distribution": "organic",
+      "metric": "播放启动次数 v1",
+      "cohort": "同量级机构账号·预注册全量发布框·本周",
+      "published_at": "2026-12-04T05:00:00+08:00",
+      "observed_at": "2026-12-05T05:00:00+08:00",
+      "value": 10,
+      "sources": [
+        "table"
+      ],
+      "direction": "higher",
+      "selection": "panel"
+    },
+    {
+      "id": "c6",
+      "native_id": "p6",
+      "family_id": "scene-6",
+      "product": "乙馆",
+      "platform": "合成短片站",
+      "market": "ZZ",
+      "format": "短片",
+      "distribution": "organic",
+      "metric": "播放启动次数 v1",
+      "cohort": "同量级机构账号·预注册全量发布框·本周",
+      "published_at": "2026-12-04T06:00:00+08:00",
+      "observed_at": "2026-12-05T06:00:00+08:00",
+      "value": null,
+      "sources": [
+        "table"
+      ],
+      "direction": "higher",
+      "selection": "panel"
+    }
+  ],
+  "claims": [
+    {
+      "id": "q1",
+      "kind": "fact",
+      "text": "合成样例中，甲馆累计票券增加一千张。",
+      "evidence": [
+        "m1"
+      ]
+    },
+    {
+      "id": "q2",
+      "kind": "inference",
+      "text": "合成样例中，甲馆开放入口可能带来新增。",
+      "evidence": [
+        "a1",
+        "m1",
+        "c1"
+      ],
+      "test": "在下个周五比较相同开放时段与未改入口场馆的入场差额。"
+    }
+  ]
+}

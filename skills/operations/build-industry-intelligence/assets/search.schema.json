@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Industry search plan / 1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "scope", "demo", "plan", "markets", "windows", "routes"],
+  "properties": {
+    "schema": {"const": "industry.search/1"},
+    "scope": {"enum": ["open", "limited"]},
+    "demo": {"type": "boolean"},
+    "plan": {"$ref": "evidence.schema.json#/$defs/plan"},
+    "markets": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/market"}},
+    "windows": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/window"}},
+    "routes": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/route"}},
+    "retries": {"$ref": "#/$defs/positive"},
+    "page_limit": {"$ref": "#/$defs/positive"},
+    "qa_per_group": {"$ref": "#/$defs/positive"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"scope": {"const": "open"}}},
+      "then": {"properties": {"plan": {"properties": {"mode": {"enum": ["brief", "full"]}, "article_target": {"minimum": 1000}}}}}
+    },
+    {
+      "if": {"properties": {"plan": {"properties": {"mode": {"const": "full"}}}}},
+      "then": {"properties": {"scope": {"const": "open"}, "plan": {"properties": {"article_target": {"minimum": 5000}}}}}
+    }
+  ],
+  "$defs": {
+    "text": {"type": "string", "pattern": "\\S"},
+    "positive": {"type": "integer", "minimum": 1},
+    "texts": {"type": "array", "items": {"$ref": "#/$defs/text"}},
+    "timestamp": {"type": "string", "format": "date-time", "pattern": "T.*(Z|[+-]\\d\\d:\\d\\d)$"},
+    "market": {
+      "type": "object", "additionalProperties": false,
+      "required": ["market", "language", "products"],
+      "properties": {
+        "market": {"$ref": "#/$defs/text"},
+        "language": {"$ref": "#/$defs/text"},
+        "products": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/product"}}
+      }
+    },
+    "product": {
+      "type": "object", "additionalProperties": false,
+      "required": ["product", "tier", "aliases"],
+      "properties": {
+        "product": {"$ref": "#/$defs/text"},
+        "tier": {"$ref": "#/$defs/text"},
+        "aliases": {"$ref": "#/$defs/texts", "minItems": 1}
+      }
+    },
+    "window": {
+      "type": "object", "additionalProperties": false,
+      "required": ["label", "start", "end"],
+      "properties": {
+        "label": {"$ref": "#/$defs/text"},
+        "start": {"$ref": "#/$defs/timestamp"},
+        "end": {"$ref": "#/$defs/timestamp"}
+      }
+    },
+    "route": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "question", "section", "intent", "platform", "source", "entry", "sort", "priority", "language", "templates"],
+      "properties": {
+        "id": {"$ref": "#/$defs/text"},
+        "question": {"$ref": "#/$defs/text"},
+        "section": {"$ref": "#/$defs/text"},
+        "intent": {"enum": ["discover", "counter", "verify", "recheck"]},
+        "platform": {"$ref": "#/$defs/text"},
+        "source": {"$ref": "#/$defs/text"},
+        "entry": {"enum": ["web", "native", "connector", "api", "feed", "file"]},
+        "sort": {"$ref": "#/$defs/text"},
+        "priority": {"$ref": "#/$defs/positive"},
+        "language": {"$ref": "#/$defs/text"},
+        "templates": {"$ref": "#/$defs/texts", "minItems": 1},
+        "fallback": {"$ref": "#/$defs/texts"},
+        "minimum": {"type": "integer", "minimum": 0},
+        "markets": {"$ref": "#/$defs/texts"},
+        "products": {"$ref": "#/$defs/texts"},
+        "tiers": {"$ref": "#/$defs/texts"},
+        "windows": {"$ref": "#/$defs/texts"}
+      }
+    },
+    "addendum": {
+      "type": "object", "additionalProperties": false,
+      "required": ["reason", "routes"],
+      "properties": {
+        "reason": {"$ref": "#/$defs/text"},
+        "markets": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/market"}},
+        "routes": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/route"}}
+      }
+    }
+  }
+}

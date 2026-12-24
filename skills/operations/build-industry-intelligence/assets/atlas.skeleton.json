@@ -1,0 +1,603 @@
+{
+  "schema": "industry.atlas/1",
+  "title": "",
+  "brand": "",
+  "issue": "",
+  "as_of": "",
+  "scope": "",
+  "cutoff": "",
+  "sources": {},
+  "images": {},
+  "tables": [],
+  "editions": [],
+  "locators": {},
+  "method": [],
+  "reads": [],
+  "chapters": [
+    {
+      "key": "overview",
+      "label": "本周总览",
+      "title": "",
+      "lead": "",
+      "action": "",
+      "reason": "",
+      "rival": "",
+      "trigger": "",
+      "date": "",
+      "refs": [],
+      "metricPlots": [null, null, null],
+      "metrics": [
+        [
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "",
+          ""
+        ]
+      ],
+      "tiles": [
+        {
+          "kind": "bridge",
+          "id": "item11",
+          "title": "",
+          "tag": "",
+          "note": "",
+          "take": "",
+          "span": 6,
+          "rows": [],
+          "refs": []
+        },
+        {
+          "kind": "bars",
+          "id": "item12",
+          "title": "",
+          "tag": "",
+          "note": "",
+          "take": "",
+          "span": 6,
+          "rows": [],
+          "refs": []
+        },
+        {
+          "kind": "chart",
+          "id": "item13",
+          "title": "",
+          "tag": "",
+          "note": "",
+          "take": "",
+          "span": 12,
+          "rows": [],
+          "refs": [],
+          "labels": []
+        }
+      ]
+    },
+    {
+      "key": "growth",
+      "label": "数据增长",
+      "title": "",
+      "lead": "",
+      "action": "",
+      "reason": "",
+      "rival": "",
+      "trigger": "",
+      "date": "",
+      "refs": [],
+      "metricPlots": [null, null, null],
+      "metrics": [
+        [
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "",
+          ""
+        ]
+      ],
+      "tiles": [
+        {
+          "kind": "matrix",
+          "id": "item21",
+          "title": "",
+          "tag": "",
+          "note": "",
+          "take": "",
+          "span": 6,
+          "rows": [],
+          "refs": [],
+          "cols": [],
+          "cells": [],
+          "details": [],
+          "views": [
+            {
+              "tab": ""
+            },
+            {
+              "tab": "",
+              "rows": [],
+              "details": [],
+              "cells": []
+            }
+          ]
+        },
+        {
+          "kind": "change",
+          "id": "item22",
+          "title": "",
+          "tag": "",
+          "note": "",
+          "take": "",
+          "span": 6,
+          "rows": [],
+          "refs": [],
+          "labels": []
+        },
+        {
+          "kind": "part",
+          "id": "item23",
+          "title": "",
+          "tag": "",
+          "note": "",
+          "take": "",
+          "span": 12,
+          "rows": [],
+          "refs": [],
+          "labels": []
+        }
+      ]
+    },
+    {
+      "key": "product",
+      "label": "产品实测",
+      "title": "",
+      "lead": "",
+      "action": "",
+      "reason": "",
+      "rival": "",
+      "trigger": "",
+      "date": "",
+      "refs": [],
+      "metricPlots": [null, null, null],
+      "metrics": [
+        [
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "",
+          ""
+        ]
+      ],
+      "tiles": [
+        {
+          "kind": "replay",
+          "id": "item31",
+          "title": "",
+          "tag": "",
+          "note": "",
+          "take": "",
+          "span": 6,
+          "rows": [],
+          "refs": [],
+          "method": "",
+          "context": "",
+          "observed_at": "",
+          "stop": ""
+        },
+        {
+          "kind": "bars",
+          "id": "item32",
+          "title": "",
+          "tag": "",
+          "note": "",
+          "take": "",
+          "span": 6,
+          "rows": [],
+          "refs": []
+        },
+        {
+          "kind": "gallery",
+          "id": "item33",
+          "title": "",
+          "tag": "",
+          "note": "",
+          "take": "",
+          "span": 12,
+          "rows": [],
+          "refs": []
+        }
+      ]
+    },
+    {
+      "key": "unit",
+      "label": "核心对象",
+      "title": "",
+      "lead": "",
+      "action": "",
+      "reason": "",
+      "rival": "",
+      "trigger": "",
+      "date": "",
+      "refs": [],
+      "metricPlots": [null, null, null],
+      "metrics": [
+        [
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "",
+          ""
+        ]
+      ],
+      "tiles": [
+        {
+          "kind": "matrix",
+          "id": "item41",
+          "title": "",
+          "tag": "",
+          "note": "",
+          "take": "",
+          "span": 6,
+          "rows": [],
+          "refs": [],
+          "cols": [],
+          "cells": [],
+          "details": [],
+          "views": [
+            {
+              "tab": ""
+            },
+            {
+              "tab": "",
+              "rows": [],
+              "details": [],
+              "cells": []
+            }
+          ]
+        },
+        {
+          "kind": "cloud",
+          "id": "item42",
+          "title": "",
+          "tag": "",
+          "note": "",
+          "take": "",
+          "span": 6,
+          "rows": [],
+          "refs": [],
+          "labels": []
+        },
+        {
+          "kind": "explore",
+          "id": "item43",
+          "title": "",
+          "tag": "",
+          "note": "",
+          "take": "",
+          "span": 12,
+          "rows": [],
+          "refs": [],
+          "cols": [],
+          "filters": [],
+          "rowRefs": []
+        }
+      ]
+    },
+    {
+      "key": "activity",
+      "label": "活动与政策",
+      "title": "",
+      "lead": "",
+      "action": "",
+      "reason": "",
+      "rival": "",
+      "trigger": "",
+      "date": "",
+      "refs": [],
+      "metricPlots": [null, null, null],
+      "metrics": [
+        [
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "",
+          ""
+        ]
+      ],
+      "tiles": [
+        {
+          "kind": "timeline",
+          "id": "item51",
+          "title": "",
+          "tag": "",
+          "note": "",
+          "take": "",
+          "span": 6,
+          "rows": [],
+          "refs": []
+        },
+        {
+          "kind": "bars",
+          "id": "item52",
+          "title": "",
+          "tag": "",
+          "note": "",
+          "take": "",
+          "span": 6,
+          "rows": [],
+          "refs": []
+        },
+        {
+          "kind": "gallery",
+          "id": "item53",
+          "title": "",
+          "tag": "",
+          "note": "",
+          "take": "",
+          "span": 12,
+          "rows": [],
+          "refs": []
+        }
+      ]
+    },
+    {
+      "key": "social",
+      "label": "社媒与素材",
+      "title": "",
+      "lead": "",
+      "action": "",
+      "reason": "",
+      "rival": "",
+      "trigger": "",
+      "date": "",
+      "refs": [],
+      "metricPlots": [null, null, null],
+      "metrics": [
+        [
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "",
+          ""
+        ]
+      ],
+      "tiles": [
+        {
+          "kind": "matrix",
+          "id": "item61",
+          "title": "",
+          "tag": "",
+          "note": "",
+          "take": "",
+          "span": 6,
+          "rows": [],
+          "refs": [],
+          "cols": [],
+          "cells": [],
+          "details": [],
+          "views": [
+            {
+              "tab": ""
+            },
+            {
+              "tab": "",
+              "rows": [],
+              "details": [],
+              "cells": []
+            }
+          ]
+        },
+        {
+          "kind": "bars",
+          "id": "item62",
+          "title": "",
+          "tag": "",
+          "note": "",
+          "take": "",
+          "span": 6,
+          "rows": [],
+          "refs": []
+        },
+        {
+          "kind": "pair",
+          "id": "item63",
+          "title": "",
+          "tag": "",
+          "note": "",
+          "take": "",
+          "span": 12,
+          "rows": [],
+          "refs": []
+        }
+      ]
+    },
+    {
+      "key": "demand",
+      "label": "需求",
+      "title": "",
+      "lead": "",
+      "action": "",
+      "reason": "",
+      "rival": "",
+      "trigger": "",
+      "date": "",
+      "refs": [],
+      "metricPlots": [null, null, null],
+      "metrics": [
+        [
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "",
+          ""
+        ]
+      ],
+      "tiles": [
+        {
+          "kind": "bars",
+          "id": "item71",
+          "title": "",
+          "tag": "",
+          "note": "",
+          "take": "",
+          "span": 6,
+          "rows": [],
+          "refs": []
+        },
+        {
+          "kind": "change",
+          "id": "item72",
+          "title": "",
+          "tag": "",
+          "note": "",
+          "take": "",
+          "span": 6,
+          "rows": [],
+          "refs": [],
+          "labels": []
+        },
+        {
+          "kind": "flow",
+          "id": "item73",
+          "title": "",
+          "tag": "",
+          "note": "",
+          "take": "",
+          "span": 12,
+          "rows": [],
+          "refs": []
+        }
+      ]
+    },
+    {
+      "key": "events",
+      "label": "事件与展望",
+      "title": "",
+      "lead": "",
+      "action": "",
+      "reason": "",
+      "rival": "",
+      "trigger": "",
+      "date": "",
+      "refs": [],
+      "metricPlots": [null, null, null],
+      "metrics": [
+        [
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "",
+          ""
+        ]
+      ],
+      "tiles": [
+        {
+          "kind": "chart",
+          "id": "item81",
+          "title": "",
+          "tag": "",
+          "note": "",
+          "take": "",
+          "span": 6,
+          "rows": [],
+          "refs": [],
+          "labels": []
+        },
+        {
+          "kind": "scenario",
+          "id": "item82",
+          "title": "",
+          "tag": "",
+          "note": "",
+          "take": "",
+          "span": 6,
+          "rows": [],
+          "refs": [],
+          "knob": "",
+          "min": null,
+          "max": null,
+          "rate": null,
+          "step": null,
+          "start": null,
+          "periods": null,
+          "base": null,
+          "unit": "",
+          "formula": ""
+        },
+        {
+          "kind": "timeline",
+          "id": "item83",
+          "title": "",
+          "tag": "",
+          "note": "",
+          "take": "",
+          "span": 12,
+          "rows": [],
+          "refs": []
+        }
+      ]
+    }
+  ]
+}

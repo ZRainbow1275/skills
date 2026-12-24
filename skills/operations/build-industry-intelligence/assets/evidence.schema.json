@@ -1,0 +1,909 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Industry evidence / 1",
+  "type": "object",
+  "required": [
+    "schema",
+    "demo",
+    "plan",
+    "articles",
+    "objects",
+    "metrics",
+    "creatives",
+    "claims"
+  ],
+  "properties": {
+    "schema": {
+      "const": "industry.evidence/1"
+    },
+    "demo": {
+      "type": "boolean"
+    },
+    "plan": {
+      "$ref": "#/$defs/plan"
+    },
+    "articles": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/article"
+      }
+    },
+    "objects": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/object"
+      }
+    },
+    "metrics": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/metric"
+      }
+    },
+    "creatives": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/creative"
+      }
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/claim"
+      }
+    },
+    "synthetic": {
+      "type": "boolean"
+    }
+  },
+  "$defs": {
+    "frame": {
+      "type": "object",
+      "required": [
+        "frame_id",
+        "site",
+        "category",
+        "minimum"
+      ],
+      "properties": {
+        "frame_id": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "site": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "category": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "minimum": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "require_top": {
+          "type": "boolean"
+        },
+        "head_n": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "window_start": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "T.*(Z|[+-]\\d\\d:\\d\\d)$"
+        },
+        "window_end": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "T.*(Z|[+-]\\d\\d:\\d\\d)$"
+        }
+      }
+    },
+    "plan": {
+      "type": "object",
+      "required": [
+        "domain",
+        "mode",
+        "timezone",
+        "period_start",
+        "period_end",
+        "as_of",
+        "article_target",
+        "target_basis",
+        "sites",
+        "object_frames"
+      ],
+      "properties": {
+        "domain": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "mode": {
+          "enum": [
+            "full",
+            "brief",
+            "bounded"
+          ]
+        },
+        "timezone": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "period_start": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "T.*(Z|[+-]\\d\\d:\\d\\d)$"
+        },
+        "period_end": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "T.*(Z|[+-]\\d\\d:\\d\\d)$"
+        },
+        "as_of": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "T.*(Z|[+-]\\d\\d:\\d\\d)$"
+        },
+        "article_target": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "target_basis": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "sites": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "object_frames": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/frame"
+          }
+        },
+        "verified_target": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "evidence_start": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "T.*(Z|[+-]\\d\\d:\\d\\d)$"
+        },
+        "evidence_end": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "T.*(Z|[+-]\\d\\d:\\d\\d)$"
+        },
+        "collected_until": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "T.*(Z|[+-]\\d\\d:\\d\\d)$"
+        },
+        "creative_min_n": {
+          "type": "integer",
+          "minimum": 5
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "article_target": {
+                "const": 0
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "verified_target"
+            ],
+            "properties": {
+              "mode": {
+                "enum": [
+                  "bounded",
+                  "brief"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "article": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "status",
+        "captured_at"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "kind": {
+          "enum": [
+            "article",
+            "report",
+            "filing",
+            "paper",
+            "notice",
+            "transcript",
+            "post",
+            "review",
+            "index",
+            "card",
+            "data",
+            "other"
+          ]
+        },
+        "status": {
+          "enum": [
+            "full",
+            "page_verified",
+            "lead",
+            "blocked"
+          ]
+        },
+        "captured_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "T.*(Z|[+-]\\d\\d:\\d\\d)$"
+        },
+        "url": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "source_ref": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][a-zA-Z0-9_.-]{0,99}$"
+        },
+        "file_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "title": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "published_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "T.*(Z|[+-]\\d\\d:\\d\\d)$"
+            },
+            {
+              "type": "string",
+              "format": "date",
+              "pattern": "^\\d\\d\\d\\d-\\d\\d-\\d\\d$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source_timezone": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "upstream_id": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "work_id": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "body_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "body": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "read": {
+          "type": "object",
+          "required": [
+            "locator",
+            "finding",
+            "reader"
+          ],
+          "properties": {
+            "locator": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "finding": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "reader": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          }
+        },
+        "available_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "T.*(Z|[+-]\\d\\d:\\d\\d)$"
+        },
+        "archive_locator": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "url"
+          ]
+        },
+        {
+          "required": [
+            "source_ref",
+            "file_sha256"
+          ]
+        }
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "full",
+                  "page_verified"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "title",
+              "published_at",
+              "upstream_id",
+              "work_id",
+              "read"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "article",
+                  "report",
+                  "filing",
+                  "paper",
+                  "notice",
+                  "transcript"
+                ]
+              },
+              "status": {
+                "enum": [
+                  "full"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "body_sha256"
+            ]
+          }
+        }
+      ]
+    },
+    "object": {
+      "type": "object",
+      "required": [
+        "id",
+        "frame_id",
+        "status",
+        "captured_at"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "frame_id": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "status": {
+          "enum": [
+            "coded",
+            "slot",
+            "blocked"
+          ]
+        },
+        "captured_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "T.*(Z|[+-]\\d\\d:\\d\\d)$"
+        },
+        "native_id": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "rank": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "url": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "note": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "show": {
+          "type": "boolean"
+        },
+        "show_reason": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "creator_id": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "upstream_id": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "available_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "T.*(Z|[+-]\\d\\d:\\d\\d)$"
+        },
+        "archive_locator": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "coded"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "native_id",
+              "rank",
+              "url",
+              "tags",
+              "note"
+            ]
+          }
+        }
+      ]
+    },
+    "metric": {
+      "type": "object",
+      "required": [
+        "id",
+        "product",
+        "market",
+        "platform",
+        "metric",
+        "provider",
+        "definition",
+        "unit",
+        "kind",
+        "start",
+        "end",
+        "before",
+        "after",
+        "sources"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "product": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "market": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "platform": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "metric": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "provider": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "definition": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "unit": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "kind": {
+          "enum": [
+            "stock",
+            "flow",
+            "rate",
+            "rank"
+          ]
+        },
+        "start": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "T.*(Z|[+-]\\d\\d:\\d\\d)$"
+        },
+        "end": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "T.*(Z|[+-]\\d\\d:\\d\\d)$"
+        },
+        "before": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "after": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "prev_start": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "T.*(Z|[+-]\\d\\d:\\d\\d)$"
+        },
+        "before_den": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "after_den": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "cadence": {
+          "enum": [
+            "elapsed",
+            "local",
+            "month"
+          ]
+        },
+        "additive": {
+          "type": "boolean"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "flow",
+                  "rate"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "prev_start"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "rate"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "before_den",
+              "after_den"
+            ]
+          }
+        }
+      ]
+    },
+    "creative": {
+      "type": "object",
+      "required": [
+        "id",
+        "product",
+        "platform",
+        "native_id",
+        "family_id",
+        "market",
+        "format",
+        "distribution",
+        "metric",
+        "cohort",
+        "published_at",
+        "observed_at",
+        "value",
+        "sources"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "product": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "platform": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "native_id": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "family_id": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "market": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "format": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "distribution": {
+          "enum": [
+            "organic",
+            "paid",
+            "unknown"
+          ]
+        },
+        "metric": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "cohort": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "published_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "T.*(Z|[+-]\\d\\d:\\d\\d)$"
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "T.*(Z|[+-]\\d\\d:\\d\\d)$"
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "time_basis": {
+          "enum": [
+            "published",
+            "first_seen"
+          ]
+        },
+        "selection": {
+          "enum": [
+            "panel",
+            "census",
+            "curated",
+            "unknown"
+          ]
+        },
+        "direction": {
+          "enum": [
+            "higher",
+            "lower",
+            "unknown"
+          ]
+        }
+      }
+    },
+    "claim": {
+      "type": "object",
+      "required": [
+        "id",
+        "text",
+        "kind",
+        "evidence"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "text": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "kind": {
+          "enum": [
+            "fact",
+            "inference",
+            "forecast",
+            "causal"
+          ]
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "test": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "observable": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "reverse": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "recheck_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "T.*(Z|[+-]\\d\\d:\\d\\d)$"
+        },
+        "design": {
+          "type": "object",
+          "required": [
+            "method",
+            "comparison",
+            "outcome",
+            "checks",
+            "limits"
+          ],
+          "properties": {
+            "method": {
+              "enum": [
+                "randomized",
+                "quasi"
+              ]
+            },
+            "comparison": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "outcome": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "checks": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "limits": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "inference",
+                  "forecast"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "test"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "forecast"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "recheck_at",
+              "observable",
+              "reverse"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "causal"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "design"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

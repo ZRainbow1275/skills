@@ -1,0 +1,13 @@
+interface:
+  display_name: 跨行业情报研究与周报
+  short_description: 说出行业，主动问清市场、时间、决策和阅读量，再生成可查原件的交互周报
+  default_prompt: 用 $build-industry-intelligence，我想研究乘用车行业。
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

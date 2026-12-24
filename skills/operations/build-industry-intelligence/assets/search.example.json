@@ -1,0 +1,44 @@
+{
+  "schema": "industry.search/1",
+  "scope": "open",
+  "demo": true,
+  "plan": {
+    "domain": "digital subscriptions",
+    "mode": "brief",
+    "timezone": "Asia/Tokyo",
+    "period_start": "2026-11-30T00:00:00+09:00",
+    "period_end": "2026-12-07T00:00:00+09:00",
+    "as_of": "2026-12-08T18:00:00+09:00",
+    "article_target": 1000,
+    "target_basis": "演示开放式定向调研，优先核对日本订阅价格与解约摩擦。按任务重填条件，保留千篇起点。",
+    "sites": [],
+    "object_frames": []
+  },
+  "markets": [
+    {"market": "JP", "language": "ja", "products": [
+      {"product": "Alpha", "tier": "leader", "aliases": ["アルファ", "Alpha"]},
+      {"product": "Beta", "tier": "challenger", "aliases": ["ベータ"]},
+      {"product": "Gamma", "tier": "local", "aliases": ["ガンマ"]}
+    ]}
+  ],
+  "windows": [
+    {"label": "period", "start": "2026-11-30T00:00:00+09:00", "end": "2026-12-07T00:00:00+09:00"}
+  ],
+  "routes": [
+    {"id": "price", "platform": "web", "source": "official", "entry": "web", "sort": "relevance",
+     "priority": 1, "question": "哪些用户的实付价改变了？", "section": "product", "intent": "discover", "language": "ja",
+     "templates": ["{alias} 日本 料金 改定 2026年12月"], "fallback": ["{alias} 旧料金 既存会員", "{alias} 自動更新 月額 規約"], "minimum": 1},
+    {"id": "reverse", "platform": "web", "source": "independent", "entry": "web", "sort": "relevance",
+     "priority": 2, "question": "有无价格未变却出现解约的产品？", "section": "demand", "intent": "counter", "language": "ja",
+     "templates": ["{alias} 据え置き 解約 調査"], "fallback": ["{alias} 継続 利用 離脱 理由"], "minimum": 1},
+    {"id": "support", "platform": "youtube", "source": "social", "entry": "native", "sort": "date",
+     "priority": 2, "question": "哪一步影响续订？", "section": "social", "intent": "verify", "language": "ja",
+     "templates": ["{alias} 解約 方法"], "fallback": ["{alias} 退会 失敗"], "minimum": 1},
+    {"id": "revision", "platform": "web", "source": "official", "entry": "web", "sort": "relevance",
+     "priority": 3, "question": "截稿前有无更正或延期？", "section": "events", "intent": "recheck", "language": "ja",
+     "templates": ["{alias} 価格 訂正 延期 お知らせ"], "fallback": ["{alias} 改定日 変更"], "minimum": 0}
+  ],
+  "retries": 3,
+  "page_limit": 50,
+  "qa_per_group": 1
+}

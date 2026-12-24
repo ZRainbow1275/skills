@@ -1,0 +1,64 @@
+{
+  "schema":"industry.report/1",
+  "demo":true,
+  "evidence_file":"evidence.synthetic.json",
+  "title":"体验场馆观察　/　合成案例",
+  "focus":"甲馆增量最大，乙馆增速最快",
+  "keywords":["核销","入口开放","小基数"],
+  "sections":{
+    "overview":{"title":"本周总览","items":[
+      {"priority":0,"label":"先查核销","title":"甲馆新增 1,000 张，占正增量的 80.65%","body":"三馆合计正增 1,240 张。甲馆核销率从 20% 升至 30%。","action":"场馆运营下周五对照同一批领票人的到场率和等候时间。排队变长就暂停扩场。","evidence":["q1","m2","m4","m7"]},
+      {"priority":1,"label":"对照","title":"乙馆增长 400%，多出 40 张","body":"期初只有 10 张。丙馆从零起步，增加 200 张，单列增量。","evidence":["m2","m7"]},
+      {"priority":2,"label":"本周假设","title":"开放时间可能影响入馆","body":"甲馆实际核销多出 140 人次。开放时段与客流构成需要分别核查。","detail":"下个周五，以时段相同、入口未改的场馆为对照，比较入馆差额和排队时间。","evidence":["q2","m3"]}
+    ]},
+    "growth":{"title":"数据增长","items":[
+      {"priority":0,"title":"甲馆多发 1,000 张，乙馆增速最高","body":"乙馆从 10 张增至 50 张。丙馆起点为零，只排增量。",
+       "chart":{"kind":"compare","title":"甲馆增量是丙馆的五倍","metrics":["m1","m2","m7"],"value":"delta"},"evidence":["q1","m2","m7"]},
+      {"priority":0,"title":"核销率增加 10 个百分点","body":"本期领票人群中有 24 人核销，上期有 10 人核销。两期领票人数也变了。","chart":{"kind":"conversion","title":"本期每十人中有三人核销","metric":"m4","cohort":"各周领票人中，当周完成核销的人数"},"evidence":["m4"]}
+    ]},
+    "product":{"title":"产品方案","items":[
+      {"priority":0,"market":"示例区","title":"票券、领票人和入馆人次分开看","body":"甲馆累计 11,000 张券。周入馆 840 人次，核销率另按当周领票人群计算。","flow":[["领票","从入口到场","入馆"],["入馆","出示凭证","核销"]],"signals":{"产品侧":"开放时间、领票入口","体验侧":"入场路径、核销步骤"},"evidence":["m1","m3","m4","r1"]}
+    ]},
+    "unit":{"title":"体验单元","items":[
+      {"priority":1,"label":"故事站甲 · 悬疑","title":"信箱里的第二把钥匙","body":"同一作者占据两条样本。去掉该作者后，甲站没有可比较的余量。","chart":{"kind":"tags","title":"一个作者占了全部样本","frame_id":"f1","labels":{"悬疑":"悬疑","日常":"日常"}},"evidence":["o1","o2"]},
+      {"priority":1,"label":"故事站乙 · 科幻","title":"加密频道里传来自己的声音","body":"首句把身份疑问交给读者。两个样本来自不同作者。","evidence":["o4","o5"]}
+    ]},
+    "activity":{"title":"活动","items":[
+      {"priority":0,"label":"两天开放","title":"甲馆周三、周四开放入口","body":"周五关闭，按自然日绘出两个开放日。","lane":"入口开放","window":["2026-12-02T00:00:00+08:00","2026-12-04T00:00:00+08:00"],"media":["calA"],"evidence":["a1"]},
+      {"priority":1,"label":"延长一天","title":"乙馆周五延长开放","body":"泳道只标延长日。","lane":"入口开放","window":["2026-12-04T00:00:00+08:00","2026-12-05T00:00:00+08:00"],"media":["calB"],"evidence":["a2"]}
+    ]},
+    "social":{"title":"社媒与素材","items":[
+      {"priority":1,"title":"同龄短片中，首位播放量是末位的十倍","body":"两条短片并列 80 次。另有一条缺读数，仍保留在素材库。","signals":{"读数":"发布满 24 小时后，已知值为 10 到 100 次","复查":"按创意家族去重，再比同一入口"},"evidence":["c1","c2","c3","c5","table"]}
+    ]},
+    "demand":{"title":"用户需求","items":[
+      {"priority":0,"label":"同一团队先查入场路径","title":"一条评价提到入场路径太长","body":"先记录领票到核销的步骤与耗时，同看核销率和排队时间。","flow":[["已领票","用户反映路径长","等待入场"],["路径缩短","待验证","核销改善"]],"action":"等到对照日齐备再决定是否改入口。若排队变长，暂缓扩场。","evidence":["r1","m4"]},
+      {"priority":2,"label":"暂缓","title":"延时开放列为下一轮对照","body":"同一团队先完成路径复核，再取入口不变的场馆比较。","evidence":["q2","a2"]}
+    ]},
+    "events":{"title":"事件与复查","items":[
+      {"priority":1,"label":"下一次核对","title":"把首发、开放和观察时间放在同一张日历上","body":"甲馆周三公告，乙馆周四披露延时安排。周五开放差异可作后续核查线索。","flow":[["周三","甲馆公告","两日开放"],["周四","乙馆披露","周五延长"]],"action":"下个周五对齐开放时间，分别看客流和等待成本。","evidence":["a1","a2","q2"]}
+    ]}
+  },
+  "creative_notes":{
+    "c1":{"text":"甲馆短片一。图示为同期活动日历，另附于此。","media":"calA"},
+    "c2":{"text":"与乙馆短片读数并列。"},
+    "c3":{"text":"乙馆读数最高的一条。"},
+    "c5":{"text":"本组末位，保留作对照。"}
+  },
+  "media":{
+    "calA":{"file":"calendar-a.png","source":"a1","alt":"甲馆合成日历标出十二月二日和三日","caption":"甲馆开放日 · 合成图解","credit":"演示制图","treatment":"按合成公告绘制，时间按自然日示意"},
+    "calB":{"file":"calendar-b.png","source":"a2","alt":"乙馆合成日历标出十二月四日","caption":"乙馆延长日 · 合成图解","credit":"演示制图","treatment":"按合成报告绘制，时间按自然日示意"}
+  },
+  "release":{
+    "text_approved":true,
+    "products":{"甲馆":"甲馆","乙馆":"乙馆","丙馆":"丙馆"},
+    "frames":{"f1":"故事站甲 · 热门页","f2":"故事站乙 · 热门页"},
+    "series":{
+      "m1":{"market":"示例区","platform":"合成票务","metric":"累计票券","unit":"张","note":"面板甲 · 累计票券数 v1"},
+      "m3":{"market":"示例区","platform":"合成票务","metric":"每周入馆","unit":"人次","note":"面板甲 · 实际核销 v1"},
+      "m4":{"market":"示例区","platform":"合成票务","metric":"票券核销率","unit":"比例","note":"面板甲 · 同一周领票人群 v1"},
+      "m5":{"market":"示例区","platform":"合成票务","metric":"免费榜","unit":"位","note":"面板甲 · 文化榜 v2"},
+      "c1":{"market":"示例区","platform":"合成短片站","metric":"播放启动次数 v1","format":"短片","note":"同量级机构账号 · 预注册全量发布框 · 本周"}
+    },
+    "media":{"calA":"31df33a0502502a03b074afebd37015bb0e343426b8b1d1dea7dd5fb0d46f9dd","calB":"efedd3156213d2a82e15795ecdbe1d6a3e0ffd09d34206fee01202f8988d753e"}
+  }
+}

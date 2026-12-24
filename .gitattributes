@@ -2,7 +2,8 @@
 *.md text eol=lf
 *.template text eol=lf
 *.py text eol=lf
-# Keep the imported skill's LF bytes when exporting from a Windows checkout.
+# Keep imported skills' LF bytes when exporting from a Windows checkout.
+skills/operations/build-industry-intelligence/** eol=lf
 skills/investigation/company-background-investigation/** eol=lf
 # The example evidence manifest records these exact bytes.
 skills/investigation/company-background-investigation/assets/example-evidence.txt -text

@@ -1,0 +1,474 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Industry report / 1",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "industry.report/1"
+    },
+    "demo": {
+      "type": "boolean"
+    },
+    "evidence_file": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "title": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "focus": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "keywords": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "minItems": 1
+    },
+    "sections": {
+      "type": "object",
+      "properties": {
+        "overview": {
+          "$ref": "#/$defs/section"
+        },
+        "growth": {
+          "$ref": "#/$defs/section"
+        },
+        "product": {
+          "$ref": "#/$defs/section"
+        },
+        "unit": {
+          "$ref": "#/$defs/section"
+        },
+        "activity": {
+          "$ref": "#/$defs/section"
+        },
+        "social": {
+          "$ref": "#/$defs/section"
+        },
+        "demand": {
+          "$ref": "#/$defs/section"
+        },
+        "events": {
+          "$ref": "#/$defs/section"
+        }
+      },
+      "required": [
+        "overview"
+      ],
+      "additionalProperties": false
+    },
+    "media": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/media"
+      }
+    },
+    "creative_notes": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "media": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    "release": {
+      "$ref": "#/$defs/release"
+    }
+  },
+  "required": [
+    "schema",
+    "demo",
+    "evidence_file",
+    "title",
+    "focus",
+    "keywords",
+    "sections"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "item": {
+      "type": "object",
+      "properties": {
+        "priority": {
+          "type": "integer",
+          "enum": [
+            0,
+            1,
+            2
+          ]
+        },
+        "title": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "body": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "label": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "market": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "minItems": 1
+        },
+        "media": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "minItems": 0
+        },
+        "detail": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "action": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "signals": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "flow": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "minItems": 0
+        },
+        "window": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "lane": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "chart": {
+          "$ref": "#/$defs/chart"
+        }
+      },
+      "required": [
+        "priority",
+        "title",
+        "body",
+        "evidence"
+      ],
+      "additionalProperties": false
+    },
+    "section": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/item"
+          },
+          "minItems": 0
+        },
+        "gap": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "additionalProperties": false
+    },
+    "media": {
+      "type": "object",
+      "properties": {
+        "file": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "source": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "alt": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "caption": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "credit": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "treatment": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "file",
+        "source",
+        "alt",
+        "caption",
+        "treatment"
+      ],
+      "additionalProperties": false
+    },
+    "series": {
+      "type": "object",
+      "properties": {
+        "market": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "platform": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "metric": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "unit": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "note": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "format": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "market",
+        "platform",
+        "metric",
+        "note"
+      ],
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "unit"
+          ]
+        },
+        {
+          "required": [
+            "format"
+          ]
+        }
+      ]
+    },
+    "release": {
+      "type": "object",
+      "properties": {
+        "text_approved": {
+          "type": "boolean"
+        },
+        "products": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "frames": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "series": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/series"
+          }
+        },
+        "media": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      },
+      "required": [
+        "text_approved"
+      ],
+      "additionalProperties": false
+    },
+    "chart": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "compare"
+            },
+            "title": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "metrics": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "minItems": 2,
+              "uniqueItems": true
+            },
+            "value": {
+              "enum": [
+                "before",
+                "after",
+                "delta",
+                "relative"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "title",
+            "metrics",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "trend"
+            },
+            "title": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "metrics": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "minItems": 2,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "kind",
+            "title",
+            "metrics"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "conversion"
+            },
+            "title": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "metric": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "cohort": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          },
+          "required": [
+            "kind",
+            "title",
+            "metric",
+            "cohort"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "tags"
+            },
+            "title": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "frame_id": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "labels": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "minProperties": 1
+            }
+          },
+          "required": [
+            "kind",
+            "title",
+            "frame_id",
+            "labels"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

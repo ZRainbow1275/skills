@@ -1,0 +1,2423 @@
+{
+  "schema": "industry.social/1",
+  "verified_on": "2026-12-15",
+  "timezone": "Asia/Shanghai",
+  "core": [
+    "tiktok",
+    "youtube",
+    "threads",
+    "x",
+    "instagram",
+    "facebook"
+  ],
+  "usage": "按 platform 键取条目。seeds 是点入路径，queries 是模板，probe 是本次公开网页读取器所见。依据 sources 键查同名顶层字典。官方说明和现场可读性分开，每次开采先复测。",
+  "probe_states": {
+    "detail": "可读详情",
+    "list": "可读清单",
+    "ui": "可见入口或筛选",
+    "login": "要求登录",
+    "shell": "空壳或无业务内容",
+    "unavailable": "此阅读器不可达",
+    "redirect": "跳至其他界面"
+  },
+  "platforms": {
+    "tiktok": {
+      "name": "TikTok",
+      "tier": "core",
+      "trigger": "全景必查。分短视频、图集、账号、声音、标签和付费创意。",
+      "regions": "实际可用市场。Creative Center 先选地区。CCL 网页据帮助索引含 EEA、英国、瑞士。商业 API 项目页写 EU，国家码文档另列部分欧洲国家，按实际授权与返回复核。",
+      "seeds": [
+        {
+          "role": "search",
+          "url": "https://www.tiktok.com/",
+          "action": "搜索本地名，分账号、视频与话题。进原视频后反点作者、音频和标签。"
+        },
+        {
+          "role": "trends",
+          "url": "https://ads.tiktok.com/creative/creativeCenter/trends",
+          "action": "固定地区和时间，按可见的标签、歌曲、创作者、视频列分开记。"
+        },
+        {
+          "role": "ads",
+          "url": "https://ads.tiktok.com/business/creativecenter/inspiration/topads/pc/en",
+          "action": "Top Ads 输入广告主或产品，记录地区、行业、目标、广告语言、版型、日期、排序。开 See Analytics 和原素材。"
+        },
+        {
+          "role": "library",
+          "url": "https://library.tiktok.com/ads",
+          "action": "按投放国家、广告主、关键词、日期查广告。其他商业内容另查，保留披露标记。"
+        }
+      ],
+      "queries": [
+        {
+          "route": "web",
+          "sort": "relevance",
+          "template": "site:tiktok.com \"{alias}\""
+        },
+        {
+          "route": "native",
+          "sort": "accounts",
+          "template": "{alias}"
+        },
+        {
+          "route": "native",
+          "sort": "videos",
+          "template": "{alias} review"
+        },
+        {
+          "route": "native",
+          "sort": "topic",
+          "template": "#{alias}"
+        },
+        {
+          "route": "native",
+          "sort": "top_ads",
+          "template": "{alias}"
+        }
+      ],
+      "paging": "账号页按发帖日期向前，先剥离置顶。相关推荐另起样本。广告库按国家和日期细分，逐页记库 ID。连续重复回到已完成日期及上一条 ID。",
+      "read": "核 /@账号/video/原生号 或 /photo/原生号。展开配文，核视频时长、字幕来源、声音、前三秒、结束卡、披露和置顶评论。合拍、拼接追至原作。",
+      "metrics": "播放、赞、评论、分享、收藏按有值字段读取。Top Ads 逐秒相对曲线只取峰位。Spark Ads 增量会回写原帖。",
+      "access": "Top Ads 未登录条数受限。Commercial Content API 需批准。Research Tools 排除商业用户。",
+      "fallback": "公开原帖打不开时先查品牌官网发布或授权素材交付，再查适用地区广告库。仅有索引或控制台空态时保留缺口。",
+      "sources": [
+        "tt_ads",
+        "tt_top",
+        "tt_auth",
+        "tt_ccl",
+        "tt_api",
+        "tt_geo",
+        "tt_research",
+        "tt_spark"
+      ],
+      "probe": [
+        {
+          "url": "https://www.tiktok.com/search?q=short%20drama",
+          "state": "unavailable",
+          "note": "具体短剧搜索无可读页。"
+        },
+        {
+          "url": "https://ads.tiktok.com/business/creativecenter/inspiration/topads/pc/en",
+          "state": "ui",
+          "note": "可见广告筛选、Reach 与 CTR 排序，未取到明细。"
+        },
+        {
+          "url": "https://ads.tiktok.com/creative/creativeCenter/trends",
+          "state": "ui",
+          "note": "只见菜单与登录。"
+        },
+        {
+          "url": "https://library.tiktok.com/ads",
+          "state": "shell",
+          "note": "商业库静态页无正文。"
+        },
+        {
+          "url": "https://ads.tiktok.com/business/creativecenter/topads/7179685533865443329/pc/en?countryCode=ALL&period=7",
+          "state": "redirect",
+          "note": "一条旧 Top Ads 详情跳回列表，不能当详情。"
+        }
+      ]
+    },
+    "youtube": {
+      "name": "YouTube",
+      "tier": "core",
+      "trigger": "全景必查。长视频、直播回放、Shorts、社区帖和广告各一组。",
+      "regions": "按视频可见地区、频道分区和广告投放地分列。regionCode 是浏览地区，relevanceLanguage 只调相关性。",
+      "seeds": [
+        {
+          "role": "search",
+          "url": "https://www.youtube.com/",
+          "action": "分关键词和频道，进 Videos、Shorts、Live 与公开帖子。核详情与频道身份。"
+        },
+        {
+          "role": "chart",
+          "url": "https://developers.google.com/youtube/data/reference/rest/v3/videos/list",
+          "action": "有权 API 按地区与类目取 mostPopular，先检查版本和类目覆盖。"
+        },
+        {
+          "role": "ads",
+          "url": "https://adstransparency.google.com/",
+          "action": "广告主名、网站名分查，固定地区与日期，确认 YouTube 版位。"
+        },
+        {
+          "role": "transcript",
+          "url": "https://support.google.com/youtube/answer/15930243?hl=en",
+          "action": "有字幕时在说明内打开 Show transcript，跳回原片核对画面与原音。"
+        }
+      ],
+      "queries": [
+        {
+          "route": "web",
+          "sort": "relevance",
+          "template": "site:youtube.com/watch \"{alias}\""
+        },
+        {
+          "route": "web",
+          "sort": "relevance",
+          "template": "site:youtube.com/shorts \"{alias}\""
+        },
+        {
+          "route": "native",
+          "sort": "upload_date",
+          "template": "{alias}"
+        },
+        {
+          "route": "native",
+          "sort": "relevance",
+          "template": "{alias} tutorial"
+        },
+        {
+          "route": "native",
+          "sort": "ads",
+          "template": "{alias}"
+        }
+      ],
+      "paging": "有项目权限时 search.list 用 type=video、q、order=date 或 relevance、publishedAfter/Before 传 RFC3339，逐页回送 nextPageToken 至 pageToken。按 id 取 videos.list。commentThreads.list 每次按 videoId + time 或 relevance，子回复不足时用 comments.list 按 parentId 续页。",
+      "read": "watch、Shorts 和嵌入页合并 videoId。核频道、上架时间、时长、缩略图、说明、章节、赞助披露、置顶评论。判断格式看原页，别用时长猜。",
+      "metrics": "2025-03-31 Shorts 开始或重播计次。2026-08-27 起长视频、直播、Shorts 公开播放均按首帧。2026-11-16 起含电视共同观看。engaged views 另计，公开播放可能含广告。2025-07-21 起 mostPopular 取音乐、电影、游戏榜。",
+      "access": "API 需启用项目、合适凭据、配额，授权操作需 OAuth。字幕下载需编辑该视频字幕权限。",
+      "fallback": "无接口走公开频道、视频、发布方文稿和获准源片。只有标题时另找发布者可核嵌入页。广告库和频道的覆盖分记。",
+      "sources": [
+        "yt_query",
+        "yt_v",
+        "yt_comments",
+        "yt_replies",
+        "yt_track",
+        "yt_trackapi",
+        "yt_setup",
+        "yt_shorts",
+        "yt_first",
+        "yt_changes",
+        "yt_popular",
+        "yt_promo",
+        "yt_ads"
+      ],
+      "probe": [
+        {
+          "url": "https://www.youtube.com/results?search_query=short+drama",
+          "state": "unavailable",
+          "note": "短剧搜索不可读。"
+        },
+        {
+          "url": "https://www.youtube.com/@YouTube/shorts",
+          "state": "shell",
+          "note": "频道 Shorts 页仅壳。"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=jNQXAC9IVRw",
+          "state": "shell",
+          "note": "原视频页见 Me at the zoo 标题和 iframe，未读内容。"
+        },
+        {
+          "url": "https://adstransparency.google.com/",
+          "state": "ui",
+          "note": "可见广告透明度中心入口，未见明细。"
+        }
+      ]
+    },
+    "threads": {
+      "name": "Threads",
+      "tier": "core",
+      "trigger": "全景必查。分独立首帖、续串、引用、回复、转贴和广告版位。",
+      "regions": "分语言与实际市场。帖子语种、社群话题、广告主地址均单列。",
+      "seeds": [
+        {
+          "role": "search",
+          "url": "https://www.threads.com/search",
+          "action": "关键词与主题分次查询。若有热门和近期选项分别取页，记录实际选项。"
+        },
+        {
+          "role": "profile",
+          "url": "https://www.threads.com/",
+          "action": "从正式账号进帖子和回复，开引用原文，追目标作者上文与续串。"
+        },
+        {
+          "role": "ads",
+          "url": "https://www.facebook.com/ads/library/",
+          "action": "用广告主和本地语种查 Meta 条目，仅把有 Threads 版位证据的投放归到该平台。"
+        }
+      ],
+      "queries": [
+        {
+          "route": "web",
+          "sort": "relevance",
+          "template": "site:threads.com \"{alias}\""
+        },
+        {
+          "route": "native",
+          "sort": "recent",
+          "template": "{alias}"
+        },
+        {
+          "route": "native",
+          "sort": "top",
+          "template": "{alias}"
+        },
+        {
+          "route": "native",
+          "sort": "tag",
+          "template": "{alias}"
+        },
+        {
+          "route": "web",
+          "sort": "relevance",
+          "template": "site:threads.net \"{alias}\""
+        }
+      ],
+      "paging": "获权时 GET /keyword_search，按 q、search_type=TOP 或 RECENT、search_mode=KEYWORD 或 TAG、since、until 取页。按返回分页信息续查。/conversation 以展平列表返回时重建回复关系。",
+      "read": "跟随旧域跳转，按 id 或 permalink 核原文、编辑、发帖时间、附图、外链、quoted_post、reposted_post。原作者续串同作品，引用有增量的文字另存。",
+      "metrics": "可见赞、转发、回复、引用分列。洞察仅在有权时记录。相同 IG 同步稿共用作品号。",
+      "access": "接口须 OAuth 和相应检索或回复读取权限。拿到搜索结果后再试目标串可读范围。",
+      "fallback": "原帖受限时查作者同文官网、公开跨发和授权导出。引用仅证明引用者的可见表达。",
+      "sources": [
+        "threads_web",
+        "threads_query",
+        "threads_replies",
+        "threads_ads",
+        "meta_ad",
+        "meta_eu"
+      ],
+      "probe": [
+        {
+          "url": "https://www.threads.com/search",
+          "state": "unavailable",
+          "note": "搜索页本次不可读。"
+        },
+        {
+          "url": "https://www.threads.com/@instagram",
+          "state": "unavailable",
+          "note": "公开账号样例也未读到原帖。"
+        },
+        {
+          "url": "https://www.facebook.com/ads/library/",
+          "state": "unavailable",
+          "note": "Meta 广告库入口受限。"
+        }
+      ]
+    },
+    "x": {
+      "name": "X",
+      "tier": "core",
+      "trigger": "全景必查。追公告、引用、回复、争议时间线和投放。",
+      "regions": "以账号主体、事件法域和送达地区分别编码。DSA 广告库覆盖对 EU 展示的广告，以详情覆盖国家为准。",
+      "seeds": [
+        {
+          "role": "search",
+          "url": "https://x.com/search-advanced",
+          "action": "登录后按精确短语、排除词、账户、回复对象和日期查，分热门、最新、媒体。"
+        },
+        {
+          "role": "profile",
+          "url": "https://x.com/explore",
+          "action": "从趋势或实体名回到原状态与账号，记录趋势地区。"
+        },
+        {
+          "role": "ads",
+          "url": "https://ads.x.com/ads-repository",
+          "action": "按广告主、关键词或库 ID 查，固定目标国家、传播类型与时段，从结果开 See ad details。"
+        }
+      ],
+      "queries": [
+        {
+          "route": "web",
+          "sort": "relevance",
+          "template": "site:x.com \"{alias}\""
+        },
+        {
+          "route": "native",
+          "sort": "latest",
+          "template": "\"{alias}\""
+        },
+        {
+          "route": "native",
+          "sort": "top",
+          "template": "\"{alias}\""
+        },
+        {
+          "route": "web",
+          "sort": "relevance",
+          "template": "site:twitter.com \"{alias}\""
+        },
+        {
+          "route": "native",
+          "sort": "ads",
+          "template": "{alias}"
+        }
+      ],
+      "paging": "按日期切小窗，保留原状态 ID、会话首帖和父状态 ID。获权 API 分 recent 与 all，按响应 next_token 续取。引用、回复和转推各自留页。",
+      "read": "开 /status/ 原号，核上下文、编辑、引用、贴图和附链。广告核图、付款方、首末展示、实际国家、定向、原帖与落地页。",
+      "metrics": "公开展示、点赞、回复、引用、转推、视频播放分开。广告展示是次数，去重触达可为估计区间。自然与推广明细限有权自有帖子且限近 30 天。",
+      "access": "高级搜索登录。Recent Search 近 7 天，历史搜索需相应付费权限。广告库网页另查，不套帖子 API 权限。",
+      "fallback": "原帖受限时追发布方公告、可读引用和适用地区广告详情。原帖存在与广告送达分开认定。",
+      "sources": [
+        "x_ui",
+        "x_search",
+        "x_metrics",
+        "x_ads",
+        "x_repo",
+        "x_sample",
+        "x_image",
+        "x_shop"
+      ],
+      "probe": [
+        {
+          "url": "https://x.com/search-advanced",
+          "state": "unavailable",
+          "note": "高级搜索页面不可读。"
+        },
+        {
+          "url": "https://x.com/Twitter",
+          "state": "unavailable",
+          "note": "账号样例受限。"
+        },
+        {
+          "url": "https://ads.x.com/ads-repository",
+          "state": "list",
+          "note": "有筛选、状态、库 ID、估计区间和详情入口。"
+        },
+        {
+          "url": "https://ads.x.com/ads-repository/ads/2132415191262330936",
+          "state": "detail",
+          "note": "原生广告详情含付款者、送达国家、展示、估计触达、素材和落地链接。"
+        },
+        {
+          "url": "https://wydawnictwofp.pl/ksiazki/suwerenna-jednostka/",
+          "state": "detail",
+          "note": "落地页有纸书、电子书和组合装三种购买选择。"
+        }
+      ]
+    },
+    "instagram": {
+      "name": "Instagram",
+      "tier": "core",
+      "trigger": "全景必查。原图、轮播、Reels、协作帖、音轨和广告。",
+      "regions": "公开账号与可见地区依当地页面。地标、账号主体、内容语言、投放地区和受众另记。",
+      "seeds": [
+        {
+          "role": "search",
+          "url": "https://www.instagram.com/explore/",
+          "action": "用本地名查账号、标签、地点和可见的 Reels 或音频，回原帖。"
+        },
+        {
+          "role": "profile",
+          "url": "https://www.instagram.com/",
+          "action": "从官网交叉核验账号，按网格、Reels、被标记内容分支采集。"
+        },
+        {
+          "role": "ads",
+          "url": "https://www.facebook.com/ads/library/",
+          "action": "按广告主和地区查，核 Instagram 平台标记。版位仅在明示时细分。"
+        }
+      ],
+      "queries": [
+        {
+          "route": "web",
+          "sort": "relevance",
+          "template": "site:instagram.com/reel/ \"{alias}\""
+        },
+        {
+          "route": "web",
+          "sort": "relevance",
+          "template": "site:instagram.com/p/ \"{alias}\""
+        },
+        {
+          "route": "native",
+          "sort": "accounts",
+          "template": "{alias}"
+        },
+        {
+          "route": "native",
+          "sort": "tag",
+          "template": "#{alias}"
+        },
+        {
+          "route": "native",
+          "sort": "ads",
+          "template": "{alias}"
+        }
+      ],
+      "paging": "分主页和被标记内容，固定排序，剥离置顶。按同一帖子号核轮播子页。获权接口按返回 paging 续查。评论的排序与已展开子回复单记。",
+      "read": "核原帖永久链接、合作人、付费合作标签、说明、音频和封面。轮播按页序抄卖点、凭证、CTA。逐帧核 Reels 字幕、转场和行动按钮。",
+      "metrics": "协作帖多账号同一媒体只取一次。赞数隐藏留空，观看、触达、保存、分享按公开或自有洞察分账。",
+      "access": "Instagram API with Facebook Login 面向专业账号和相应授权。自有评论、标签媒体、其他专业账号基础字段分权限。Meta Content Library 限获准机构。",
+      "fallback": "原帖受限时查合作人、品牌媒体页、同创意已披露投放、授权原片与洞察。只见封面只写封面。",
+      "sources": [
+        "ig_api",
+        "ig_collab",
+        "ig_trend",
+        "meta_access",
+        "meta_ig",
+        "meta_comments",
+        "meta_ad",
+        "meta_eu"
+      ],
+      "probe": [
+        {
+          "url": "https://www.instagram.com/explore/",
+          "state": "unavailable",
+          "note": "Explore 搜索入口不可读。"
+        },
+        {
+          "url": "https://www.instagram.com/instagram/",
+          "state": "unavailable",
+          "note": "平台账号详情受限。"
+        },
+        {
+          "url": "https://www.instagram.com/",
+          "state": "shell",
+          "note": "首页无可读正文。"
+        },
+        {
+          "url": "https://www.facebook.com/ads/library/",
+          "state": "unavailable",
+          "note": "Meta 广告库入口受限。"
+        }
+      ]
+    },
+    "facebook": {
+      "name": "Facebook",
+      "tier": "core",
+      "trigger": "全景必查。分别读取公共主页、公开群组、活动、视频、转发与广告。",
+      "regions": "按实际投放地筛选。Meta 对 EU 目标广告有一年归档说明，其他地区的历史和字段逐项复核。",
+      "seeds": [
+        {
+          "role": "search",
+          "url": "https://www.facebook.com/",
+          "action": "查主页、帖子、活动和视频。Page Transparency 核名称变更与主体，再查广告。"
+        },
+        {
+          "role": "groups",
+          "url": "https://www.facebook.com/groups/",
+          "action": "按当地品类与使用障碍找可访问社群，限定社群内发帖日期。"
+        },
+        {
+          "role": "ads",
+          "url": "https://www.facebook.com/ads/library/",
+          "action": "切国家和广告类别，广告主名、主页、关键词分查，核在投状态、库 ID、开始日期、平台、素材组合与落地按钮。"
+        }
+      ],
+      "queries": [
+        {
+          "route": "web",
+          "sort": "relevance",
+          "template": "site:facebook.com \"{alias}\""
+        },
+        {
+          "route": "web",
+          "sort": "relevance",
+          "template": "site:facebook.com/groups/ \"{alias}\""
+        },
+        {
+          "route": "native",
+          "sort": "pages",
+          "template": "{alias}"
+        },
+        {
+          "route": "native",
+          "sort": "groups",
+          "template": "{alias}"
+        },
+        {
+          "route": "native",
+          "sort": "ads",
+          "template": "{alias}"
+        }
+      ],
+      "paging": "按主页或群组切时间，记排序和末条。广告每条展开详情及不同版本，计量粒度以库条目为准。评论按当前可见最新、相关、全部分别记录。",
+      "read": "核主页 ID、原帖、分享原文、活动时区和报名页。帖子图集逐张看，视频与原贴卡分开。权限不足的群组不计已读。",
+      "metrics": "公开互动、群规模、报名意向、到场和付费分列。广告在投、估计区间、受众和花费逐栏取原值。多版位合计不复制到各站。",
+      "access": "主页管理权限不扩展到他社群。Content Library 限合格机构申请。广告库网页与接口权限分别试。",
+      "fallback": "主页登录墙时查主办方官网、活动票务页、公开广告条目、获准导出或其他独立当地来源。缺 Facebook 原帖单列。",
+      "sources": [
+        "meta_ad",
+        "meta_eu",
+        "meta_access",
+        "meta_fb"
+      ],
+      "probe": [
+        {
+          "url": "https://www.facebook.com/facebook/",
+          "state": "login",
+          "note": "平台主页转登录。"
+        },
+        {
+          "url": "https://www.facebook.com/groups/",
+          "state": "login",
+          "note": "群组入口转登录。"
+        },
+        {
+          "url": "https://www.facebook.com/ads/library/",
+          "state": "unavailable",
+          "note": "广告库原入口无法读取。"
+        }
+      ]
+    },
+    "reddit": {
+      "name": "Reddit",
+      "tier": "community",
+      "trigger": "存在品类、竞品、替代与故障社区，或明确指定社区深挖。",
+      "regions": "按社区主题与语种分层，面向地区须有当地社群或自述证据。",
+      "seeds": [
+        {
+          "role": "search",
+          "url": "https://www.reddit.com/search/",
+          "action": "先查 Communities，进 r/社区后分 Posts 与 Comments，再补替代品社区。"
+        },
+        {
+          "role": "example",
+          "url": "https://www.reddit.com/r/CharacterAI/new/",
+          "action": "示例。先识别置顶区，再取 New、Hot、Top 及相应时间窗。"
+        }
+      ],
+      "queries": [
+        {
+          "route": "web",
+          "sort": "relevance",
+          "template": "site:reddit.com/r/ \"{alias}\""
+        },
+        {
+          "route": "native",
+          "sort": "new",
+          "template": "{alias}"
+        },
+        {
+          "route": "native",
+          "sort": "top",
+          "template": "{alias} alternatives"
+        }
+      ],
+      "paging": "冻结 subreddit 与排序，主帖按 New 补时间层，Hot/Top 另取。回复展开树与后续节点分别记数，保留删除占位。",
+      "read": "用帖子号和评论号，核 flair、编辑、版主标记、正文与必要附件。转贴回原 thread。",
+      "metrics": "score、回复数、独立发言人数分计。求助、建议和实测结果按任务链去重。",
+      "access": "先核用途。Reddit API 需明确批准，商业使用须书面批准。",
+      "fallback": "按范围使用获准样本或导出，改查独立公开支持论坛。单个社区不足留该社区缺口。",
+      "sources": [
+        "rd_filters",
+        "rd_search",
+        "rd_access"
+      ],
+      "probe": [
+        {
+          "url": "https://www.reddit.com/search/",
+          "state": "ui",
+          "note": "能开检索入口。"
+        },
+        {
+          "url": "https://www.reddit.com/r/CharacterAI/new/",
+          "state": "list",
+          "note": "可见排序、置顶和主帖入口。"
+        }
+      ]
+    },
+    "discord": {
+      "name": "Discord",
+      "tier": "community",
+      "trigger": "有官方服务器、开发者答疑、故障或版本反馈。",
+      "regions": "按服务器、公开频道、语言与版本分组。",
+      "seeds": [
+        {
+          "role": "directory",
+          "url": "https://discord.com/servers",
+          "action": "按品类筛公开目录，核官网指向及频道公开范围。"
+        },
+        {
+          "role": "search",
+          "url": "https://support.discord.com/hc/en-us/articles/115000468588-How-to-Use-Search-on-Discord",
+          "action": "已有权查看的频道用 in:、日期、附件筛选。桌面按新旧核两端。"
+        }
+      ],
+      "queries": [
+        {
+          "route": "web",
+          "sort": "relevance",
+          "template": "site:discord.com/servers \"{alias}\""
+        },
+        {
+          "route": "native",
+          "sort": "newest",
+          "template": "{alias}"
+        },
+        {
+          "route": "native",
+          "sort": "oldest",
+          "template": "{alias}"
+        }
+      ],
+      "paging": "用频道和日期分段，回上下文和 thread 起点。按 server/channel/message 去重。",
+      "read": "区分服务器简介、网页自动摘要、公开单条消息、论坛首帖和回帖。普通频道多条连发归一次故障，独立事件保留。",
+      "metrics": "成员数、在线数、消息数、参与者和已解决线程分开。摘要不折算消息。",
+      "access": "目录可见范围与正文权限分开。应用读取须核渠道权限和 MESSAGE_CONTENT 等条件。",
+      "fallback": "改查公开更新日志、帮助中心或获准社区导出。没有服内消息就只报目录或公开主张。",
+      "sources": [
+        "dc_public",
+        "dc_search",
+        "dc_message"
+      ],
+      "probe": [
+        {
+          "url": "https://discord.com/servers",
+          "state": "list",
+          "note": "可见服务器目录，未读取频道历史。"
+        }
+      ]
+    },
+    "xiaohongshu": {
+      "name": "小红书",
+      "tier": "regional",
+      "trigger": "消费、女性向、育儿、美妆、旅游等中文场景和决策词。",
+      "regions": "中文市场。内容地点、商家服务区域和用户自述分列。",
+      "seeds": [
+        {
+          "role": "search",
+          "url": "https://www.xiaohongshu.com/search_result/",
+          "action": "本地名、场景、别名、避雷和回购分查。按可见排序和体裁取笔记。"
+        },
+        {
+          "role": "discover",
+          "url": "https://www.xiaohongshu.com/explore",
+          "action": "从作者页、话题和同类笔记找不同发布者，点进原笔记。"
+        }
+      ],
+      "queries": [
+        {
+          "route": "web",
+          "sort": "relevance",
+          "template": "site:xiaohongshu.com \"{alias}\""
+        },
+        {
+          "route": "native",
+          "sort": "recent",
+          "template": "{alias} 避雷"
+        },
+        {
+          "route": "native",
+          "sort": "popular",
+          "template": "{alias} 回购"
+        }
+      ],
+      "paging": "记排序、末条笔记 ID、同图复投。置顶和推荐另表。图集从首图拉到末页，评论单独展开。",
+      "read": "核标题、正文、图序、图片内价格及口播、合作标记、话题、置顶答复。去同文铺号。",
+      "metrics": "赞、藏、评和购买自述分列。收藏用于观察收藏行为，成交另找交易证据。",
+      "access": "笔记检索与趋势插件须在已开通应用中确认。",
+      "fallback": "登录受限时查作者另发、品牌原图、获准分享或截图，记录可见页序。",
+      "sources": [
+        "xhs_tool"
+      ],
+      "probe": [
+        {
+          "url": "https://www.xiaohongshu.com/search_result",
+          "state": "login",
+          "note": "搜索框提示需登录。"
+        },
+        {
+          "url": "https://www.xiaohongshu.com/explore",
+          "state": "unavailable",
+          "note": "发现页不可达。"
+        }
+      ]
+    },
+    "douyin": {
+      "name": "抖音",
+      "tier": "regional",
+      "trigger": "中文短视频、短剧、直播转化和门店到访。",
+      "regions": "中国大陆业务。达人属地、商品可售地与播放受众分列。",
+      "seeds": [
+        {
+          "role": "search",
+          "url": "https://www.douyin.com/",
+          "action": "查品牌、账号、话题、短剧名、商品或本地门店，核原视频及合集。"
+        },
+        {
+          "role": "chart",
+          "url": "https://www.douyin.com/hot",
+          "action": "热榜找热点词，回原榜抄时间与榜名。"
+        },
+        {
+          "role": "trend",
+          "url": "https://trendinsight.oceanengine.com/",
+          "action": "有权限时核指数的分区、统计期与指标释义。"
+        }
+      ],
+      "queries": [
+        {
+          "route": "web",
+          "sort": "relevance",
+          "template": "site:douyin.com/video/ \"{alias}\""
+        },
+        {
+          "route": "native",
+          "sort": "latest",
+          "template": "{alias} 踩坑"
+        },
+        {
+          "route": "native",
+          "sort": "popular",
+          "template": "{alias} 实测"
+        }
+      ],
+      "paging": "账号按发布时间向前，合集按集号去重。直播记场次时段，评论区与直播发言分表。",
+      "read": "核作品号、画面内话术、原声、锚点、挂车、商品页或剧集入口，标录播和切片。",
+      "metrics": "热榜值、播放、点赞、商品点击、付款和退款按来源拆开。",
+      "access": "通用搜索能力标为未对外开放实验项。品牌客服关键词仅限获批业务及最近 1 天标题匹配，评论另核权限。",
+      "fallback": "改查作者发布、公开作品页、短剧平台原集和获准视频。话题卡缺片时只作发现。",
+      "sources": [
+        "dy_tool",
+        "dy_brand"
+      ],
+      "probe": [
+        {
+          "url": "https://www.douyin.com/",
+          "state": "shell",
+          "note": "首页无正文。"
+        },
+        {
+          "url": "https://www.douyin.com/hot",
+          "state": "shell",
+          "note": "热榜未返回榜位。"
+        },
+        {
+          "url": "https://www.douyin.com/video/7718778759423266091",
+          "state": "shell",
+          "note": "视频详情无正文。"
+        },
+        {
+          "url": "https://trendinsight.oceanengine.com/",
+          "state": "shell",
+          "note": "趋势入口要求 JS。"
+        }
+      ]
+    },
+    "bilibili": {
+      "name": "哔哩哔哩",
+      "tier": "regional",
+      "trigger": "中文评测、长视频教程、游戏动漫和开发者实测。",
+      "regions": "按内容分区与语言记录，地区归属另证。",
+      "seeds": [
+        {
+          "role": "search",
+          "url": "https://search.bilibili.com/",
+          "action": "按综合、发布时间等实有排序查 UP 主、视频与专栏。"
+        },
+        {
+          "role": "trends",
+          "url": "https://www.bilibili.com/v/popular/all",
+          "action": "综合热门单独建框。"
+        },
+        {
+          "role": "chart",
+          "url": "https://www.bilibili.com/v/popular/ranking/",
+          "action": "按时段与分区核排行榜，再回 BV 页。"
+        }
+      ],
+      "queries": [
+        {
+          "route": "web",
+          "sort": "relevance",
+          "template": "site:bilibili.com/video/ \"{alias}\""
+        },
+        {
+          "route": "native",
+          "sort": "recent",
+          "template": "{alias} 实测"
+        },
+        {
+          "route": "native",
+          "sort": "relevance",
+          "template": "{alias} 对比"
+        }
+      ],
+      "paging": "按 BV 号合并重入，分 P 单记定位。主评论、子回复和弹幕各记游标与已见数。",
+      "read": "查 UP、日期、简介、分 P、时码、字幕轨、赞助口播、置顶勘误与版本。",
+      "metrics": "播放、三连分项、弹幕条数、评论数分别取值。弹幕时码与发送日分开。",
+      "access": "授权稿件和公开可见字段分开，播放器字幕按实有轨道。",
+      "fallback": "搜索重定向时定位已知视频原页、作者课件及授权媒体。无播放只记正文和已见轨道。",
+      "sources": [
+        "bl_sub"
+      ],
+      "probe": [
+        {
+          "url": "https://search.bilibili.com/",
+          "state": "redirect",
+          "note": "搜索跳浏览器更新提示。"
+        },
+        {
+          "url": "https://www.bilibili.com/v/popular/all",
+          "state": "shell",
+          "note": "综合热门无正文。"
+        },
+        {
+          "url": "https://www.bilibili.com/v/popular/ranking/",
+          "state": "shell",
+          "note": "排行无可读行。"
+        },
+        {
+          "url": "https://www.bilibili.com/video/av732569924/",
+          "state": "detail",
+          "note": "客服投稿页可读标题、介绍与作者。"
+        }
+      ]
+    },
+    "weibo": {
+      "name": "微博",
+      "tier": "regional",
+      "trigger": "中文热点、代言、舆情扩散和品牌回应。",
+      "regions": "记录站点分区，核本地事件发生地。",
+      "seeds": [
+        {
+          "role": "search",
+          "url": "https://s.weibo.com/",
+          "action": "精确原句、话题、账号分查。对照实时、热门与时间筛选。"
+        },
+        {
+          "role": "chart",
+          "url": "https://s.weibo.com/top/summary",
+          "action": "抄榜名、热词、榜位、时刻和可见标记，回原博。"
+        },
+        {
+          "role": "profile",
+          "url": "https://weibo.com/",
+          "action": "核机构主页、长文、转发链和置顶更正。"
+        }
+      ],
+      "queries": [
+        {
+          "route": "web",
+          "sort": "relevance",
+          "template": "site:weibo.com \"{alias}\""
+        },
+        {
+          "route": "native",
+          "sort": "recent",
+          "template": "{alias} 回应"
+        },
+        {
+          "route": "native",
+          "sort": "topic",
+          "template": "#{alias}#"
+        }
+      ],
+      "paging": "按时间和作者分段。原博、转发附言、评论分队列。长文未展开标残缺。",
+      "read": "核原博 ID、首发/编辑、截图出处及可追的转发来源。",
+      "metrics": "热搜值、转发、评论和独立作者分拆，话题主持与赞助标志另列。",
+      "access": "仅在已有授权和服务额度时使用官方 CLI 可用的只读检索。",
+      "fallback": "转机构官网及同步原文。原博删除时记录引用现状、时间和内容覆盖。",
+      "sources": [
+        "wb_tools",
+        "wb_research"
+      ],
+      "probe": [
+        {
+          "url": "https://s.weibo.com/",
+          "state": "unavailable",
+          "note": "微博搜索不可达。"
+        },
+        {
+          "url": "https://s.weibo.com/top/summary",
+          "state": "unavailable",
+          "note": "热搜入口不可达。"
+        },
+        {
+          "url": "https://weibo.com/",
+          "state": "redirect",
+          "note": "首页转北美站，须核分区。"
+        }
+      ]
+    },
+    "zhihu": {
+      "name": "知乎",
+      "tier": "regional",
+      "trigger": "中文高决策成本、经验问答、长文与专业讨论。",
+      "regions": "按话题、作者与服务市场核中文样本。",
+      "seeds": [
+        {
+          "role": "search",
+          "url": "https://www.zhihu.com/search",
+          "action": "按产品、为什么、替代、反例查问题、回答、文章。"
+        },
+        {
+          "role": "chart",
+          "url": "https://www.zhihu.com/hot",
+          "action": "热榜只取当期题面，再查不同答主的时间与依据。"
+        },
+        {
+          "role": "connector",
+          "url": "https://developer.zhihu.com/docs?key=zhihu_search",
+          "action": "已获准时用站内搜索，逐条回原链接。"
+        }
+      ],
+      "queries": [
+        {
+          "route": "web",
+          "sort": "relevance",
+          "template": "site:zhihu.com/question/ \"{alias}\""
+        },
+        {
+          "route": "web",
+          "sort": "relevance",
+          "template": "site:zhuanlan.zhihu.com \"{alias}\""
+        },
+        {
+          "route": "native",
+          "sort": "recent",
+          "template": "{alias} 替代"
+        }
+      ],
+      "paging": "按题面和回答 ID 分层。若实际 HasMore=false 则结束该请求，按实体和日期细分补查。",
+      "read": "问题、回答、专栏、引用报告、精选评论分级。记原日期、编辑、正文末尾和引用来源。",
+      "metrics": "赞同、关注、评论分别取值。ContentText 摘要和 CommentInfoList 精选仅支撑相应可见层。",
+      "access": "官方 MCP 或接口须已启用且有额度，运行时核字段定义。",
+      "fallback": "查作者官网、原报告或授权全文。付费预览仅存可见内容。",
+      "sources": [
+        "zh_tools"
+      ],
+      "probe": [
+        {
+          "url": "https://www.zhihu.com/search",
+          "state": "unavailable",
+          "note": "检索入口不可达。"
+        },
+        {
+          "url": "https://www.zhihu.com/hot",
+          "state": "unavailable",
+          "note": "热榜不可达。"
+        },
+        {
+          "url": "https://developer.zhihu.com/docs?key=zhihu_search",
+          "state": "shell",
+          "note": "接口文档静态页为空，字段来自官方索引。"
+        }
+      ]
+    },
+    "wechat": {
+      "name": "微信公众号",
+      "tier": "regional",
+      "trigger": "中文机构报告、活动长图、运营复盘和行业首发。",
+      "regions": "账号运营主体及文章数据期独立于受众市场。",
+      "seeds": [
+        {
+          "role": "search",
+          "url": "https://weixin.sogou.com/",
+          "action": "与微信搜一搜的文章、公众号分查。按标题、作者、机构名和文号回原文。"
+        },
+        {
+          "role": "article",
+          "url": "https://mp.weixin.qq.com/",
+          "action": "从分享或命中进入具体 /s/ 或 /s? 原文，首页只作域名定位。"
+        }
+      ],
+      "queries": [
+        {
+          "route": "web",
+          "sort": "relevance",
+          "template": "site:mp.weixin.qq.com \"{alias}\""
+        },
+        {
+          "route": "native",
+          "sort": "article",
+          "template": "{alias} 报告"
+        },
+        {
+          "route": "native",
+          "sort": "article",
+          "template": "{alias} 活动规则"
+        }
+      ],
+      "paging": "按账号历史消息和期次逐期核图文子序。修订、搬运与同一研究报告按作品归并。",
+      "read": "核署名、首发、文末来源、图表、海报、阅读原文及附件。公众号文章与留言分账。",
+      "metrics": "阅读、在看、点赞、精选留言、原报告样本数分别记录。",
+      "access": "发布接口仅在账号授权内用。公开文章打开程度与发布后台分开。",
+      "fallback": "验证受阻转机构官网同题原文、授权 PDF 或文章导出。完整独立文章按主账规则审读。",
+      "sources": [
+        "wx_search",
+        "wx_access"
+      ],
+      "probe": [
+        {
+          "url": "https://weixin.sogou.com/",
+          "state": "ui",
+          "note": "搜狗微信可见入口。"
+        },
+        {
+          "url": "https://mp.weixin.qq.com/",
+          "state": "unavailable",
+          "note": "公众平台首页受限。"
+        }
+      ]
+    },
+    "kuaishou": {
+      "name": "快手",
+      "tier": "regional",
+      "trigger": "中文短视频、直播电商、商家与达人链路。",
+      "regions": "中文平台。快手和海外产品各自记录。",
+      "seeds": [
+        {
+          "role": "search",
+          "url": "https://www.kuaishou.com/brilliant",
+          "action": "查搜索、短视频热榜，再进作者和原作。"
+        },
+        {
+          "role": "api",
+          "url": "https://open.kuaishou.com/platformDocs/openAbility/contentManagement/searchForVideos.html",
+          "action": "获权的用户视频列表或单条详情。"
+        }
+      ],
+      "queries": [
+        {
+          "route": "web",
+          "sort": "relevance",
+          "template": "site:kuaishou.com \"{alias}\""
+        },
+        {
+          "route": "native",
+          "sort": "recent",
+          "template": "{alias} 退款"
+        }
+      ],
+      "paging": "获权用户列表首轮无 cursor，后续取上一页最早 create_time 对应 photo_id。直播回放另建场次。",
+      "read": "核作品与直播场次、作者、标题、内容、商品链接、已见评论。",
+      "metrics": "caption 为标题，comment_count 为数量，均另取画面和评论原文。",
+      "access": "用户作品接口需相应 OAuth 授权。",
+      "fallback": "转商家公开页、获准视频或同场活动规则。",
+      "sources": [
+        "kw_discover",
+        "kw_video"
+      ],
+      "probe": [
+        {
+          "url": "https://www.kuaishou.com/brilliant",
+          "state": "ui",
+          "note": "检索及短视频热榜入口，未读排名行。"
+        },
+        {
+          "url": "https://www.kuaishou.com/",
+          "state": "shell",
+          "note": "首页无作品内容。"
+        }
+      ]
+    },
+    "baidu_tieba": {
+      "name": "百度贴吧",
+      "tier": "regional",
+      "trigger": "中文游戏、硬件、车主或长期故障追踪。",
+      "regions": "按吧名和产品版本限定。",
+      "seeds": [
+        {
+          "role": "search",
+          "url": "https://tieba.baidu.com/",
+          "action": "选贴子搜索，输入关键词、空格、tieba:吧名。"
+        },
+        {
+          "role": "guide",
+          "url": "https://help.baidu.com/question2?class=389&id=2653&prod_id=3",
+          "action": "吧内按作者、关键词或两者交叉查询。"
+        }
+      ],
+      "queries": [
+        {
+          "route": "web",
+          "sort": "relevance",
+          "template": "site:tieba.baidu.com/p/ \"{alias}\""
+        },
+        {
+          "route": "native",
+          "sort": "post",
+          "template": "{alias} 故障"
+        }
+      ],
+      "paging": "逐页存原帖号、楼层和楼中楼 ID，核只看楼主、删楼与置顶。",
+      "read": "开 /p/ 原帖，核问题、补充、求助时间、复现和解决回访。",
+      "metrics": "浏览、回复、作者与独立病例各计。",
+      "access": "合作 API 需获权。",
+      "fallback": "原帖缺失就转官方公告、工单或其他用户的独立帖。",
+      "sources": [
+        "tb_help",
+        "tb_api"
+      ],
+      "probe": [
+        {
+          "url": "https://tieba.baidu.com/",
+          "state": "unavailable",
+          "note": "社区首页不可达。"
+        },
+        {
+          "url": "https://help.baidu.com/question2?class=389&id=2653&prod_id=3",
+          "state": "detail",
+          "note": "帮助页给出吧内搜索语法。"
+        }
+      ]
+    },
+    "note": {
+      "name": "note",
+      "tier": "regional",
+      "trigger": "日本创作者、付费内容、工具实测与企业案例。",
+      "regions": "日文市场，海外用户与本土机构另核。",
+      "seeds": [
+        {
+          "role": "search",
+          "url": "https://note.com/search",
+          "action": "查原词、片假名、标签、作者。分人気、急上昇、新着和付费范围。"
+        }
+      ],
+      "queries": [
+        {
+          "route": "web",
+          "sort": "relevance",
+          "template": "site:note.com \"{alias}\""
+        },
+        {
+          "route": "native",
+          "sort": "recent",
+          "template": "{alias} 使ってみた"
+        },
+        {
+          "route": "native",
+          "sort": "popular",
+          "template": "{alias} 解約"
+        }
+      ],
+      "paging": "按作者页日期向前。标题或标签重入同一 /n/ 号合并。",
+      "read": "核标题、作者、首发、免费段截止、引用和图片。",
+      "metrics": "スキ、评论、购买披露各记，人気页单独建框。",
+      "access": "公开范围和获准订阅范围分开。",
+      "fallback": "转作者官网或公开讲稿，预览留局部。",
+      "sources": [
+        "note_search",
+        "note_sort"
+      ],
+      "probe": [
+        {
+          "url": "https://note.com/search",
+          "state": "ui",
+          "note": "搜索页可见。"
+        }
+      ]
+    },
+    "naver": {
+      "name": "NAVER",
+      "tier": "regional",
+      "trigger": "韩国本土决策词、博客、Café、搜索趋势。",
+      "regions": "韩国市场，按版面、服务范围和发行方核当地性。",
+      "seeds": [
+        {
+          "role": "search",
+          "url": "https://www.naver.com/",
+          "action": "查品类、品牌韩文、型号，分 Blog 和 Café。"
+        },
+        {
+          "role": "trend",
+          "url": "https://datalab.naver.com/",
+          "action": "DataLab 分别读搜索趋势与购物点击，冻结同义词组。"
+        },
+        {
+          "role": "api",
+          "url": "https://developers.naver.com/docs/serviceapi/search/blog/blog.md",
+          "action": "已注册应用可查 Blog 索引。"
+        }
+      ],
+      "queries": [
+        {
+          "route": "web",
+          "sort": "relevance",
+          "template": "site:blog.naver.com \"{alias}\""
+        },
+        {
+          "route": "web",
+          "sort": "relevance",
+          "template": "site:cafe.naver.com \"{alias}\""
+        },
+        {
+          "route": "native",
+          "sort": "recent",
+          "template": "{alias} 내돈내산"
+        },
+        {
+          "route": "native",
+          "sort": "recent",
+          "template": "{alias} 환불"
+        }
+      ],
+      "paging": "Blog API 分 sort=sim 与 date。display 每次至多 100，start 最大 1000，触顶记截断并换子查询。",
+      "read": "文章按原址核博主、广告披露、图集、体验条件。社区回帖独立记。description 仅摘要。",
+      "metrics": "DataLab 搜索趋势、购物点击、阅读、留言各记。",
+      "access": "接口需应用权限，Café 按当前可见范围。",
+      "fallback": "转公共博客、企业帮助页、公开测评，保留封闭社群缺口。",
+      "sources": [
+        "nv_blog",
+        "nv_trend"
+      ],
+      "probe": [
+        {
+          "url": "https://www.naver.com/",
+          "state": "ui",
+          "note": "搜索入口可见。"
+        },
+        {
+          "url": "https://blog.naver.com/",
+          "state": "unavailable",
+          "note": "博客首页受限。"
+        },
+        {
+          "url": "https://cafe.naver.com/",
+          "state": "unavailable",
+          "note": "Café 首页受限。"
+        },
+        {
+          "url": "https://datalab.naver.com/",
+          "state": "ui",
+          "note": "DataLab 可见查询和购物趋势。"
+        }
+      ]
+    },
+    "dcard": {
+      "name": "Dcard",
+      "tier": "regional",
+      "trigger": "繁体中文受众、消费口碑与数码讨论。",
+      "regions": "台湾等市场，版面语言另于使用地。",
+      "seeds": [
+        {
+          "role": "directory",
+          "url": "https://www.dcard.tw/f",
+          "action": "查产品及繁体词，选择主题看板。"
+        },
+        {
+          "role": "example",
+          "url": "https://www.dcard.tw/f/3c",
+          "action": "示例。分熱門、最新、精選，先核板規。"
+        }
+      ],
+      "queries": [
+        {
+          "route": "web",
+          "sort": "relevance",
+          "template": "site:dcard.tw/f/ \"{alias}\""
+        },
+        {
+          "route": "native",
+          "sort": "recent",
+          "template": "{alias} 退費"
+        }
+      ],
+      "paging": "按看板和原帖 ID 翻页，分别记录楼层、回复及引用。",
+      "read": "核原文、更新、型号、地区和楼主补充。",
+      "metrics": "表态与评论分列。匿名作者不可判跨帖唯一时，人数留空。",
+      "access": "依看板实际权限。",
+      "fallback": "补本地支持社区与商家政策。",
+      "sources": [
+        "dcard_board"
+      ],
+      "probe": [
+        {
+          "url": "https://www.dcard.tw/f",
+          "state": "ui",
+          "note": "有搜索与看板入口。"
+        },
+        {
+          "url": "https://www.dcard.tw/f/3c",
+          "state": "ui",
+          "note": "3C 看板有热门、最新和精选。"
+        }
+      ]
+    },
+    "reclame_aqui": {
+      "name": "Reclame AQUI",
+      "tier": "regional",
+      "trigger": "巴西售后、扣款、退款、交付投诉。",
+      "regions": "巴西葡语，按企业以及服务州等可见字段。",
+      "seeds": [
+        {
+          "role": "search",
+          "url": "https://www.reclameaqui.com.br/",
+          "action": "核公司正式名称、别名、产品和投诉单。"
+        },
+        {
+          "role": "ranking",
+          "url": "https://www.reclameaqui.com.br/ranking/",
+          "action": "投诉多与解决多分榜，先读统计窗和口径。"
+        }
+      ],
+      "queries": [
+        {
+          "route": "web",
+          "sort": "relevance",
+          "template": "site:reclameaqui.com.br \"{alias}\" cobrança"
+        },
+        {
+          "route": "native",
+          "sort": "recent",
+          "template": "{alias} reembolso"
+        }
+      ],
+      "paging": "按公司和日期逐案查，补充信息、回复、处理结果随原案更新。",
+      "read": "按案号核诉求、时间线、企业回话和用户最终评价，遮盖联系方式。",
+      "metrics": "投诉件、已回复、已解决和满意度分别核分母。",
+      "access": "仅在可见或有权取得范围内使用。",
+      "fallback": "找平台政策、消费者机构或本地客服公开答复。",
+      "sources": [
+        "br_rank"
+      ],
+      "probe": [
+        {
+          "url": "https://www.reclameaqui.com.br/",
+          "state": "ui",
+          "note": "可见搜索入口。"
+        },
+        {
+          "url": "https://www.reclameaqui.com.br/ranking/",
+          "state": "ui",
+          "note": "有企业排行榜与类别。"
+        }
+      ]
+    },
+    "bluesky": {
+      "name": "Bluesky",
+      "tier": "community",
+      "trigger": "创作者迁移、开源生态、媒体或当地公共讨论。",
+      "regions": "分语言、活动地区和传播来源。",
+      "seeds": [
+        {
+          "role": "search",
+          "url": "https://bsky.app/search",
+          "action": "查词、账号和域名，再追引用和回复。"
+        },
+        {
+          "role": "guide",
+          "url": "https://bsky.social/about/blog/05-31-2024-search",
+          "action": "核 from:、lang:、since:、until: 语法。"
+        }
+      ],
+      "queries": [
+        {
+          "route": "web",
+          "sort": "relevance",
+          "template": "site:bsky.app/profile/ \"{alias}\""
+        },
+        {
+          "route": "native",
+          "sort": "latest",
+          "template": "lang:{language} \"{alias}\""
+        }
+      ],
+      "paging": "日期用 YYYY-MM-DD 或 UTC 时间戳，分段重叠去重。",
+      "read": "按原帖链接或可见 URI 核文字、图片、回复树与引用来源。",
+      "metrics": "点赞、回复、转帖与引用分列。",
+      "access": "使用可见网页或已配置的授权工具。",
+      "fallback": "JS 壳转发布者官网和独立公开转述。",
+      "sources": [
+        "bsky_search"
+      ],
+      "probe": [
+        {
+          "url": "https://bsky.app/search",
+          "state": "shell",
+          "note": "页面要求 JavaScript。"
+        }
+      ]
+    },
+    "linkedin": {
+      "name": "LinkedIn",
+      "tier": "vertical",
+      "trigger": "B2B、工业、招聘、采购、渠道商、展会和专业服务。",
+      "regions": "公司注册地、作者工作地、项目交付地和广告地区各记。",
+      "seeds": [
+        {
+          "role": "search",
+          "url": "https://www.linkedin.com/",
+          "action": "搜公司与产品，Posts 中按时间、发布者、内容类型和企业筛。"
+        },
+        {
+          "role": "ads",
+          "url": "https://www.linkedin.com/ad-library/home",
+          "action": "按广告主、关键词、国家和日期查企业、受益者、素材和行动按钮。"
+        }
+      ],
+      "queries": [
+        {
+          "route": "web",
+          "sort": "relevance",
+          "template": "site:linkedin.com/posts/ \"{alias}\" deployment"
+        },
+        {
+          "route": "native",
+          "sort": "recent",
+          "template": "{alias} rollout"
+        },
+        {
+          "route": "native",
+          "sort": "ads",
+          "template": "{alias}"
+        }
+      ],
+      "paging": "按企业或活动日期切窗，展前预告、展中演示、交付回访各立记录。",
+      "read": "区分雇员宣传、合作商背书和客户独立实测，回采购公告、验收文件与案例原文。",
+      "metrics": "互动、申请意向、线索、签约和验收分开。EU 广告额外披露逐项核。",
+      "access": "发帖搜索按账号权限。广告库帮助页写末次展示后保留一年。",
+      "fallback": "查官网、展会名录、渠道产品页、客户招标和验收公告。",
+      "sources": [
+        "li_ads",
+        "li_post"
+      ],
+      "probe": [
+        {
+          "url": "https://www.linkedin.com/",
+          "state": "login",
+          "note": "首页显示登录或注册。"
+        },
+        {
+          "url": "https://www.linkedin.com/ad-library/home",
+          "state": "unavailable",
+          "note": "广告库不可读。"
+        },
+        {
+          "url": "https://www.linkedin.com/help/linkedin/answer/a1517918",
+          "state": "detail",
+          "note": "官方广告库说明可读。"
+        }
+      ]
+    },
+    "steam": {
+      "name": "Steam",
+      "tier": "vertical",
+      "trigger": "游戏或消费者软件的口碑、更新和性能。",
+      "regions": "按 AppID、版本、购买类型和语言分账。商店分区与用户所在地分开。",
+      "seeds": [
+        {
+          "role": "search",
+          "url": "https://store.steampowered.com/search/",
+          "action": "定位 AppID，查看商店近期与全部评价、购买和时长条件。"
+        },
+        {
+          "role": "forum",
+          "url": "https://steamcommunity.com/discussions/",
+          "action": "进入对应社区，查讨论、新补丁和公告。"
+        },
+        {
+          "role": "api",
+          "url": "https://partner.steamgames.com/doc/webapi/IUserReviewsService",
+          "action": "按现行 GetAppReviews 文档配置 AppID、评价类型、语言和购买类型。"
+        }
+      ],
+      "queries": [
+        {
+          "route": "web",
+          "sort": "relevance",
+          "template": "site:steamcommunity.com/app/ \"{alias}\""
+        },
+        {
+          "route": "native",
+          "sort": "recent",
+          "template": "{alias}"
+        }
+      ],
+      "paging": "GetAppReviews 用 Recent 或 Updated 对应枚举，按响应 cursor 到空列表。Helpful 会放宽天数，单列。",
+      "read": "核评价 ID、首发、更新、游玩时长、是否推荐、购入来源与开发商回复。",
+      "metrics": "最近 30 日与全部分列。记录 languages、purchase_type 和偏题排除条件。",
+      "access": "旧 appreviews 端点已弃用。新接口发布商凭据可选，核实际调用限额和授权。",
+      "fallback": "不能批取时读商店原评、社区讨论及版本记录，另报筛选范围。",
+      "sources": [
+        "st_old",
+        "st_api",
+        "st_review"
+      ],
+      "probe": [
+        {
+          "url": "https://store.steampowered.com/search/",
+          "state": "ui",
+          "note": "商店可搜。"
+        },
+        {
+          "url": "https://steamcommunity.com/app/413150/discussions/",
+          "state": "list",
+          "note": "游戏社区讨论列表可达。"
+        },
+        {
+          "url": "https://store.steampowered.com/app/413150/Stardew_Valley/",
+          "state": "detail",
+          "note": "应用详情可达。"
+        }
+      ]
+    },
+    "github": {
+      "name": "GitHub",
+      "tier": "vertical",
+      "trigger": "开发工具、开源产品、企业软件升级兼容。",
+      "regions": "按仓库、语言、版本、受影响环境分层。",
+      "seeds": [
+        {
+          "role": "discover",
+          "url": "https://github.com/trending",
+          "action": "按语言和窗口找候选，回官网确认主仓。"
+        },
+        {
+          "role": "search",
+          "url": "https://github.com/search",
+          "action": "限定 repo:组织/仓库，分 is:issue、is:pr，按 created: 日期与标签检索。"
+        }
+      ],
+      "queries": [
+        {
+          "route": "web",
+          "sort": "relevance",
+          "template": "site:github.com \"{alias}\" regression"
+        },
+        {
+          "route": "native",
+          "sort": "created",
+          "template": "is:issue \"{alias}\""
+        }
+      ],
+      "paging": "按创建时间切片，单独查已关闭和更新。重复问题跟主单，关联 PR、版本和复现。",
+      "read": "读维护者确认、受影响版本、实际修复、回归测试与发布日志。",
+      "metrics": "star、新提问题、独立复现、修复和已部署分层。",
+      "access": "按现有公开或获权仓库。接口受限则记页数和断点。",
+      "fallback": "查发布说明、维护文档与下游公开响应。",
+      "sources": [
+        "gh_query",
+        "gh_trend"
+      ],
+      "probe": [
+        {
+          "url": "https://github.com/trending",
+          "state": "list",
+          "note": "趋势仓库可见。"
+        },
+        {
+          "url": "https://github.com/search",
+          "state": "unavailable",
+          "note": "独立搜索页受限。"
+        }
+      ]
+    },
+    "hacker_news": {
+      "name": "Hacker News",
+      "tier": "vertical",
+      "trigger": "技术新品、开发者迁移、采购体验。",
+      "regions": "英文技术社区，核实际企业与项目市场。",
+      "seeds": [
+        {
+          "role": "new",
+          "url": "https://news.ycombinator.com/newest",
+          "action": "时间流核每条主帖和外链原文。"
+        },
+        {
+          "role": "show",
+          "url": "https://news.ycombinator.com/show",
+          "action": "把新品展示与讨论回复分开。"
+        },
+        {
+          "role": "ask",
+          "url": "https://news.ycombinator.com/ask",
+          "action": "找替代、选型、失败和场景反例。"
+        }
+      ],
+      "queries": [
+        {
+          "route": "web",
+          "sort": "relevance",
+          "template": "site:news.ycombinator.com/item \"{alias}\""
+        },
+        {
+          "route": "web",
+          "sort": "relevance",
+          "template": "site:news.ycombinator.com \"{alias}\" alternative"
+        }
+      ],
+      "paging": "沿 More 续页，保存 item ID 与上游网址。跨日重投同文归并。",
+      "read": "回 comments 页查楼层与原作者回应。外链文章及评论另记。",
+      "metrics": "点数、排序、评论和可核采购分开。排名受时龄等影响。",
+      "access": "以公开或获准范围为限。",
+      "fallback": "直接回产品、技术文档、原博客。",
+      "sources": [
+        "hn_rank"
+      ],
+      "probe": [
+        {
+          "url": "https://news.ycombinator.com/newest",
+          "state": "list",
+          "note": "可见新帖流。"
+        },
+        {
+          "url": "https://news.ycombinator.com/show",
+          "state": "list",
+          "note": "Show 入口可读。"
+        }
+      ]
+    },
+    "dramabox": {
+      "name": "DramaBox",
+      "tier": "adjacent",
+      "trigger": "AIRP、短剧、叙事互动产品需核短剧题材、关系和落地承接。",
+      "regions": "按实际语言入口，受众国家须另核。",
+      "seeds": [
+        {
+          "role": "search",
+          "url": "https://www.dramabox.com/",
+          "action": "查本地剧名与角色，区分 For You 和 Browse。"
+        },
+        {
+          "role": "catalog",
+          "url": "https://www.dramabox.com/browse",
+          "action": "按关系与情节标签进剧集详情和分集。"
+        }
+      ],
+      "queries": [
+        {
+          "route": "web",
+          "sort": "relevance",
+          "template": "site:dramabox.com/drama/ \"{alias}\""
+        },
+        {
+          "route": "native",
+          "sort": "browse",
+          "template": "{alias}"
+        }
+      ],
+      "paging": "剧号为主键，分集号为子键，核配音和字幕版本。",
+      "read": "先开剧页核封面、简介、集数、原始标签，再进首集检查可见段与解锁点。",
+      "metrics": "首页轮播、标签目录、榜位和实际播放各记。",
+      "access": "按当期可见集数和字幕权限。",
+      "fallback": "有剧集介绍无播放时仅写标签和简介，补发行方预告并标版本。",
+      "sources": [
+        "dm_item",
+        "dm_tag",
+        "dm_ep"
+      ],
+      "probe": [
+        {
+          "url": "https://www.dramabox.com/browse",
+          "state": "list",
+          "note": "题材目录可读。"
+        },
+        {
+          "url": "https://www.dramabox.com/drama/42000027590/Coaching-My-Bad-Boy-Roommate",
+          "state": "detail",
+          "note": "剧集号、57 集和原始标签可读，封面资产未读。"
+        },
+        {
+          "url": "https://www.dramabox.com/video/42000027590_Coaching-My-Bad-Boy-Roommate/701622248_Episode-1",
+          "state": "detail",
+          "note": "分集页可定位，无播放证明。"
+        }
+      ]
+    },
+    "vigloo": {
+      "name": "Vigloo",
+      "tier": "adjacent",
+      "trigger": "短剧跨语言本地化与重复作品核验。",
+      "regions": "英文、日文和韩文界面分别登记。以页面明示为准标地区。",
+      "seeds": [
+        {
+          "role": "chart",
+          "url": "https://www.vigloo.com/ja/tabs/ranking",
+          "action": "记录日文榜位及原标签。"
+        },
+        {
+          "role": "chart",
+          "url": "https://www.vigloo.com/ko/tabs/ranking",
+          "action": "记录韩文榜位及原标签。"
+        },
+        {
+          "role": "chart",
+          "url": "https://www.vigloo.com/en/tabs/ranking",
+          "action": "按榜位进详情，核同一剧号的本地片名。"
+        }
+      ],
+      "queries": [
+        {
+          "route": "web",
+          "sort": "relevance",
+          "template": "site:vigloo.com/ja/video/ \"{alias}\""
+        },
+        {
+          "route": "web",
+          "sort": "relevance",
+          "template": "site:vigloo.com/ko/video/ \"{alias}\""
+        }
+      ],
+      "paging": "同一采集批次核榜首尾和重复 ID。按界面分别计位置，跨语分布去重。",
+      "read": "核视频 ID、简介、关系、集号、付费条件与本地化文案。",
+      "metrics": "相同剧号多榜仅分界面观察，榜位独立于受众统计。",
+      "access": "部分详情和媒体需前端或权限，按可见字段归档。",
+      "fallback": "以同剧号另一语言复核身份，原语境缺失单记。",
+      "sources": [
+        "vig_ja",
+        "vig_ko",
+        "vig_en",
+        "vig_sample_en",
+        "vig_sample_ko"
+      ],
+      "probe": [
+        {
+          "url": "https://www.vigloo.com/ja/tabs/ranking",
+          "state": "list",
+          "note": "日文榜位与题材可见。"
+        },
+        {
+          "url": "https://www.vigloo.com/en/video/15004307",
+          "state": "detail",
+          "note": "英版剧号 15004307。"
+        },
+        {
+          "url": "https://www.vigloo.com/ko/video/15004307",
+          "state": "detail",
+          "note": "韩版同一剧号，48 集。"
+        }
+      ]
+    },
+    "hongguo": {
+      "name": "红果短剧",
+      "tier": "adjacent",
+      "trigger": "中文短剧热播、新作、预约和题材。",
+      "regions": "中文平台样本，另查受众地域。",
+      "seeds": [
+        {
+          "role": "chart",
+          "url": "https://hongguoduanju.com/rank/hot-drama",
+          "action": "固定更新日与榜单，分真人、漫剧、AI 等类别。"
+        },
+        {
+          "role": "new",
+          "url": "https://hongguoduanju.com/rank/new-drama",
+          "action": "核上架时长限制，回详情查上线日、题材和剧号。"
+        },
+        {
+          "role": "preorder",
+          "url": "https://hongguoduanju.com/rank/subscribe-drama",
+          "action": "预约与预期上线逐件核。"
+        }
+      ],
+      "queries": [
+        {
+          "route": "web",
+          "sort": "relevance",
+          "template": "site:hongguoduanju.com/detail \"{alias}\""
+        },
+        {
+          "route": "native",
+          "sort": "new",
+          "template": "{alias}"
+        }
+      ],
+      "paging": "记榜位、榜型、滚动末行与更新点，系列续季按剧号核。榜和详情冲突各留原值。",
+      "read": "核 series_id、海报、上线日、简介、集数、平台标签。进入原集验证角色钩子。",
+      "metrics": "热度、分数、收藏、点赞、期待、预约与播放分列。新剧榜实查为上架三天内。",
+      "access": "按实际可读图位和播放范围。",
+      "fallback": "未取到正片时补发行方预告，社区复盘回原榜。",
+      "sources": [
+        "hg_hot",
+        "hg_new",
+        "hg_series",
+        "hg_player"
+      ],
+      "probe": [
+        {
+          "url": "https://hongguoduanju.com/rank/new-drama",
+          "state": "list",
+          "note": "榜名、筛选、日期和榜位可见。"
+        },
+        {
+          "url": "https://hongguoduanju.com/detail?series_id=7717114600717569048",
+          "state": "detail",
+          "note": "剧集页可定位封面、题材、集数和上线日。"
+        },
+        {
+          "url": "https://hongguoduanju.com/player/7717114600717569048",
+          "state": "ui",
+          "note": "可定位播放器页。"
+        }
+      ]
+    },
+    "webtoon": {
+      "name": "WEBTOON",
+      "tier": "adjacent",
+      "trigger": "漫画、互动叙事、创作者生态和改编选题。",
+      "regions": "按站点语言和榜单版块限定。",
+      "seeds": [
+        {
+          "role": "chart",
+          "url": "https://www.webtoons.com/en/ranking/trending",
+          "action": "固定界面和类别，追上升作品至系列。"
+        },
+        {
+          "role": "chart",
+          "url": "https://www.webtoons.com/en/ranking/popular",
+          "action": "分开热门、趋势和创作者栏目。"
+        }
+      ],
+      "queries": [
+        {
+          "route": "web",
+          "sort": "relevance",
+          "template": "site:webtoons.com \"{alias}\""
+        },
+        {
+          "route": "native",
+          "sort": "series",
+          "template": "{alias}"
+        }
+      ],
+      "paging": "按作品号与章节号两层取页。单一作品多章不扩张作品分母。",
+      "read": "核封面、作者、题材、连载进度、分集和章末讨论。",
+      "metrics": "榜位、排名变化、阅读、关注、点赞须有对应单位。",
+      "access": "按公开章节或获权阅读范围。",
+      "fallback": "查版权方作品页或作者公开预告。",
+      "sources": [
+        "webtoon_trend",
+        "webtoon_top"
+      ],
+      "probe": [
+        {
+          "url": "https://www.webtoons.com/en/top",
+          "state": "list",
+          "note": "旧入口转 Trending 榜。"
+        },
+        {
+          "url": "https://www.webtoons.com/en/ranking/popular",
+          "state": "list",
+          "note": "Popular 榜可达。"
+        }
+      ]
+    }
+  },
+  "sources": {
+    "tt_ads": {
+      "title": "Top Ads: high-performing auction ads",
+      "url": "https://ads.tiktok.com/business/creativecenter/inspiration/topads/pc/en",
+      "support": "实际可见地区、行业、目标、广告语种、版型与 Reach、CTR 排序，未查词前的空态不构成零命中。",
+      "basis": "open"
+    },
+    "tt_top": {
+      "title": "How to use the Top Ads Dashboard",
+      "url": "https://ads.tiktok.com/resources/help/article/how-to-use-the-top-ads-dashboard",
+      "support": "精选池、未登录可见限制、逐秒相对表现和原链接。",
+      "basis": "open"
+    },
+    "tt_auth": {
+      "title": "About Top Ads",
+      "url": "https://ads.tiktok.com/resources/help/article/top-ads",
+      "support": "Top Ads 含广告主授权且有表现筛选。",
+      "basis": "open"
+    },
+    "tt_ccl": {
+      "title": "Commercial Content Library | TikTok Help Center",
+      "url": "https://support.tiktok.com/en/account-and-privacy/personalized-ads-and-data/commercial-content-library",
+      "support": "CCL 网页按关键词或广告主搜索，含 EEA、英国和瑞士，分广告与其他商业内容。当前原页受限，范围仅来自官方索引，使用时重核。",
+      "basis": "official_index"
+    },
+    "tt_api": {
+      "title": "Commercial Content API | TikTok for Developers",
+      "url": "https://developers.tiktok.com/products/commercial-content-api",
+      "support": "商业内容 API 需申请批准，项目页有 EU 范围提示，核当次所批国家。",
+      "basis": "open"
+    },
+    "tt_geo": {
+      "title": "Supported Countries | TikTok for Developers",
+      "url": "https://developers.tiktok.com/docs/en/commercial-content-api-supported-countries",
+      "support": "Country code 列表较项目页概述宽，按实际接口核地区。",
+      "basis": "open"
+    },
+    "tt_research": {
+      "title": "Frequently Asked Questions | TikTok for Developers",
+      "url": "https://developers.tiktok.com/docs/en/research-api-faq",
+      "support": "商业用户不符合 Research Tools 资格，普通开发者账号不自动获准。",
+      "basis": "open"
+    },
+    "tt_spark": {
+      "title": "About Spark Ads",
+      "url": "https://ads.tiktok.com/resources/help/article/spark-ads",
+      "support": "Spark Ads 加热带来的互动可回写原帖，未拆分的总量按来源不明。",
+      "basis": "open"
+    },
+    "yt_query": {
+      "title": "Method: search.list  |  YouTube Data API  |  Google for Developers",
+      "url": "https://developers.google.com/youtube/data/reference/rest/v3/search/list",
+      "support": "日期 RFC3339、排序、地区展示口径、语言相关性与分页。",
+      "basis": "open"
+    },
+    "yt_v": {
+      "title": "Method: videos.list  |  YouTube Data API  |  Google for Developers",
+      "url": "https://developers.google.com/youtube/data/reference/rest/v3/videos/list",
+      "support": "搜索候选按原生视频 ID 查详情、时长及平台计数。",
+      "basis": "open"
+    },
+    "yt_comments": {
+      "title": "Method: commentThreads.list  |  YouTube Data API  |  Google for Developers",
+      "url": "https://developers.google.com/youtube/data/reference/rest/v3/commentThreads/list",
+      "support": "按视频取评论线程可分 time / relevance，按 nextPageToken 续取。",
+      "basis": "open"
+    },
+    "yt_replies": {
+      "title": "Implementation: Comments  |  YouTube Data API  |  Google for Developers",
+      "url": "https://developers.google.com/youtube/data/guides/implementation/comments",
+      "support": "线程回复只返回子集时，以父评论 ID 调 comments.list。",
+      "basis": "open"
+    },
+    "yt_track": {
+      "title": "View video transcripts - YouTube Help",
+      "url": "https://support.google.com/youtube/answer/15930243?hl=en",
+      "support": "有字幕的视频可在详情查看带时间定位文稿。",
+      "basis": "open"
+    },
+    "yt_trackapi": {
+      "title": "Method: captions.download  |  YouTube Data API  |  Google for Developers",
+      "url": "https://developers.google.com/youtube/data/reference/rest/v3/captions/download",
+      "support": "字幕下载 API 需要编辑该视频字幕的权限。",
+      "basis": "open"
+    },
+    "yt_setup": {
+      "title": "YouTube Data API Overview  |  Google for Developers",
+      "url": "https://developers.google.com/youtube/v3/getting-started",
+      "support": "项目、配额、API 凭据与必要的 OAuth。",
+      "basis": "open"
+    },
+    "yt_shorts": {
+      "title": "Revision History  |  YouTube Data API  |  Google for Developers",
+      "url": "https://developers.google.com/youtube/data/revision_history",
+      "support": "2025-03-31 Shorts 从时长阈值转为开始或重播计次。",
+      "basis": "open"
+    },
+    "yt_first": {
+      "title": "Revision History  |  YouTube Data API  |  Google for Developers",
+      "url": "https://developers.google.com/youtube/data/revision_history",
+      "support": "2026-08-27 公开播放按首帧计，长视频、直播和 Shorts 均适用。",
+      "basis": "open"
+    },
+    "yt_changes": {
+      "title": "Revision History  |  YouTube Data API  |  Google for Developers",
+      "url": "https://developers.google.com/youtube/data/revision_history",
+      "support": "2026-11-16 公开播放纳入电视共同观看，engaged views 口径单列。",
+      "basis": "open"
+    },
+    "yt_popular": {
+      "title": "Revision History  |  YouTube Data API  |  Google for Developers",
+      "url": "https://developers.google.com/youtube/data/revision_history",
+      "support": "2025-07-21 起 mostPopular 取音乐、电影、游戏榜，旧 Trending 页已停。",
+      "basis": "open"
+    },
+    "yt_promo": {
+      "title": "About YouTube ads and view metrics - YouTube Help",
+      "url": "https://support.google.com/youtube/answer/2375431?hl=en",
+      "support": "公开总播放可同时含自然和符合计次条件的广告播放。",
+      "basis": "open"
+    },
+    "yt_ads": {
+      "title": "Ads transparency - Austria - Advertising Policies Help",
+      "url": "https://support.google.com/adspolicy/answer/13733850?hl=en",
+      "support": "Google 广告透明度中心支持广告主或网站名、投放地区和日期，涵盖 YouTube。",
+      "basis": "open"
+    },
+    "threads_web": {
+      "title": "New Features for the Threads Web Experience",
+      "url": "https://about.fb.com/news/2025/04/new-features-threads-web-experience/",
+      "support": "Threads 网页版支持搜索和账号栏。",
+      "basis": "open"
+    },
+    "threads_query": {
+      "title": "Threads API | Documentation | Postman API Network",
+      "url": "https://www.postman.com/meta/threads/documentation/dht3nzz/threads-api?entity=request-34203612-b3b2c12a-7ce6-4d86-a3c6-6d31e3b66ea1",
+      "support": "OAuth，keyword_search 的 q、TOP/RECENT、KEYWORD/TAG、since、until 和结果字段。",
+      "basis": "open"
+    },
+    "threads_replies": {
+      "title": "Get Threads Conversations | Threads | Postman API Network",
+      "url": "https://www.postman.com/meta/threads/request/34203612-13ebe336-0176-4d2b-b208-c36646093139",
+      "support": "conversation 是分页展平的回复列表，需要复核授权与父子层级。",
+      "basis": "open"
+    },
+    "threads_ads": {
+      "title": "Anúncios no Threads: um ano depois – agora alcançando todos os usuários e mercados globalmente | Sobre a Meta",
+      "url": "https://about.fb.com/br/news/2026/01/anuncios-no-threads-um-ano-depois-agora-alcancando-todos-os-usuarios-e-mercados-globalmente/amp/",
+      "support": "Threads 设有广告版位，单独查投放与版位证据。",
+      "basis": "open"
+    },
+    "meta_ad": {
+      "title": "A Better Way to Learn About Ads on Facebook",
+      "url": "https://about.fb.com/news/2019/03/a-better-way-to-learn-about-ads/",
+      "support": "Meta Ad Library 在投广告及 Page Transparency。",
+      "basis": "open"
+    },
+    "meta_eu": {
+      "title": "New Features and Additional Transparency Measures as the Digital Services Act Comes Into Effect",
+      "url": "https://about.fb.com/news/2023/08/new-features-and-additional-transparency-measures-as-the-digital-services-act-comes-into-effect/",
+      "support": "Meta 广告库 EU 目标广告存档一年，含投放日期、定向与送达信息，按当期库复核。",
+      "basis": "open"
+    },
+    "x_ui": {
+      "title": "How to use advanced search | X Help Center",
+      "url": "https://help.x.com/en/using-x/x-advanced-search",
+      "support": "X 高级搜索需登录，支持词、账号、地点和日期。",
+      "basis": "open"
+    },
+    "x_search": {
+      "title": "Search Posts - X",
+      "url": "https://docs.x.com/x-api/posts/search/introduction",
+      "support": "Recent Search 过去 7 天，历史搜索需适配的付费权限。",
+      "basis": "open"
+    },
+    "x_metrics": {
+      "title": "Metrics - X",
+      "url": "https://docs.x.com/x-api/fundamentals/metrics",
+      "support": "公开指标和本人授权下的自然/推广分项分开，后者限近 30 天。",
+      "basis": "open"
+    },
+    "x_ads": {
+      "title": "Ads transparency | X Help Center",
+      "url": "https://help.x.com/en/business-and-advertising/ads-transparency",
+      "support": "DSA 广告库对 EU 投放披露，按账户、国家、日期查。",
+      "basis": "open"
+    },
+    "x_repo": {
+      "title": "X Ads Repository",
+      "url": "https://ads.x.com/ads-repository",
+      "support": "实际入口可搜广告主、关键词或库 ID，按展示日期筛选，列表与详情分开。",
+      "basis": "open"
+    },
+    "x_sample": {
+      "title": "Freedom Publishing · 2132415191262330936 — X Ads Repository",
+      "url": "https://ads.x.com/ads-repository/ads/2132415191262330936",
+      "support": "2026-12-14 波兰样例，投放 1,235 展示、估计独立用户 1.2K–1.3K。广告主、付款者、原帖、图片、落地页和定向字段可见。",
+      "basis": "open"
+    },
+    "x_image": {
+      "title": "Freedom Publishing · 广告原图",
+      "url": "https://pbs.twimg.com/media/HZfcRYpXAAAouf4.jpg",
+      "support": "广告原图地址由详情页图位打开，链接可能失效。",
+      "basis": "open"
+    },
+    "x_shop": {
+      "title": "Suwerenna jednostka - Davidson, Rees-Mogg | książka i ebook",
+      "url": "https://wydawnictwofp.pl/ksiazki/suwerenna-jednostka/",
+      "support": "同一广告实际落地页有纸书、电子书与组合装不同价格与加入购物车按钮。",
+      "basis": "open"
+    },
+    "ig_api": {
+      "title": "Instagram API | Documentation | Postman API Network",
+      "url": "https://www.postman.com/meta/instagram/documentation/6yqw8pt/instagram-api?entity=request-23987686-00dab679-d4c0-4957-bed0-0bcda896be09",
+      "support": "Instagram API with Facebook Login 适配专业账号，评论限获权媒体，标签与其他专业账号基础数据另核权限。",
+      "basis": "open"
+    },
+    "ig_collab": {
+      "title": "New Ways to Create With Music and Collaborate With Friends on Instagram",
+      "url": "https://about.fb.com/news/2023/08/music-and-collabs-on-instagram/",
+      "support": "Instagram 协作发布及 Reels。",
+      "basis": "open"
+    },
+    "ig_trend": {
+      "title": "New Features on Instagram Reels: Trends, Editing and Gifts",
+      "url": "https://about.fb.com/news/2023/04/instagram-reels-trending-audio-and-gifts-updates/",
+      "support": "Instagram Reels 趋势音乐和话题入口。",
+      "basis": "open"
+    },
+    "meta_access": {
+      "title": "Get Access: Meta Content Library and Meta Content Library API | Meta for Developers",
+      "url": "https://developers.facebook.com/documentation/meta-content-library/get-access",
+      "support": "Meta Content Library 需符合资格机构和申请审批。",
+      "basis": "open"
+    },
+    "meta_ig": {
+      "title": "Guide to Instagram posts data | Meta for Developers",
+      "url": "https://developers.facebook.com/documentation/meta-content-library/content-library-api/guides/ig-posts",
+      "support": "有权研究环境下 Instagram 公共帖及语言筛选。",
+      "basis": "open"
+    },
+    "meta_comments": {
+      "title": "Guide to Instagram comments data | Meta for Developers",
+      "url": "https://developers.facebook.com/documentation/meta-content-library/content-library-api/guides/ig-comments",
+      "support": "有权研究环境下 Instagram 评论和子回复按 ID 检索。",
+      "basis": "open"
+    },
+    "meta_fb": {
+      "title": "Guide to Facebook posts data | Meta for Developers",
+      "url": "https://developers.facebook.com/documentation/meta-content-library/content-library-api/guides/fb-posts",
+      "support": "有权研究环境下 Facebook 帖子按主页、公开群组、活动等分面查。",
+      "basis": "official_index"
+    },
+    "rd_filters": {
+      "title": "What filters and sorts are available? – Reddit Help",
+      "url": "https://support.reddithelp.com/hc/en-us/articles/19695706914196-What-filters-and-sorts-are-available",
+      "support": "主帖、评论可用排序和时间过滤不同。",
+      "basis": "open"
+    },
+    "rd_search": {
+      "title": "Available search features – Reddit Help",
+      "url": "https://support.reddithelp.com/hc/en-us/articles/19696541895316-Available-search-features",
+      "support": "限定社区和评论搜索。",
+      "basis": "open"
+    },
+    "rd_access": {
+      "title": "Responsible Builder Policy – Reddit Help",
+      "url": "https://support.reddithelp.com/hc/en-us/articles/42728983564564-Responsible-Builder-Policy",
+      "support": "API 访问需明确批准，商业用途需书面批准。",
+      "basis": "open"
+    },
+    "dc_public": {
+      "title": "Discoverable Content on the Web – Discord",
+      "url": "https://support.discord.com/hc/en-us/articles/44302319454359-Discoverable-Content-on-the-Web",
+      "support": "可发现服务器网页区分自动摘要与公开消息。频道、时间和成员设置会限制可见范围。",
+      "basis": "open"
+    },
+    "dc_search": {
+      "title": "How to Use Search on Discord – Discord",
+      "url": "https://support.discord.com/hc/en-us/articles/115000468588-How-to-Use-Search-on-Discord",
+      "support": "频道、日期、附件、顺序筛选。",
+      "basis": "open"
+    },
+    "dc_message": {
+      "title": "Gateway - Documentation - Discord",
+      "url": "https://docs.discord.com/developers/events/gateway",
+      "support": "涉及消息内容的应用须核 MESSAGE_CONTENT 权限。",
+      "basis": "open"
+    },
+    "xhs_tool": {
+      "title": "智能体介绍",
+      "url": "https://miniapp.xiaohongshu.com/doc/DC897827",
+      "support": "平台智能体介绍笔记及趋势检索能力。可用性取决于具体已开通应用。",
+      "basis": "official_index"
+    },
+    "dy_tool": {
+      "title": "抖音搜索能力_抖音开放平台",
+      "url": "https://developer.open-douyin.com/docs/resource/zh-CN/dop/ability/search-management/item-search",
+      "support": "通用搜索为未对外开放的实验能力。",
+      "basis": "open"
+    },
+    "dy_brand": {
+      "title": "视频搜索管理接入方案 | 抖音开放平台",
+      "url": "https://open.douyin.com/platform/resource/docs/ability/search-management/video/",
+      "support": "品牌获批关键词限定标题和最近一天，评论与回复有独立权限。",
+      "basis": "open"
+    },
+    "bl_sub": {
+      "title": "字幕功能操作指南_哔哩哔哩_bilibili",
+      "url": "https://www.bilibili.com/video/av732569924/",
+      "support": "客服视频说明上传、自动生成及翻译字幕。",
+      "basis": "open"
+    },
+    "wb_tools": {
+      "title": "微博开放平台 - CLI",
+      "url": "https://open.weibo.com/cli",
+      "support": "开放平台列出博文搜索、评论及热点趋势等能力，按实授目录调用。",
+      "basis": "official_index"
+    },
+    "wb_research": {
+      "title": "微博开放平台 - CLI",
+      "url": "https://open.weibo.com/cli/skills/search-research",
+      "support": "微博官方的搜索调研入口。",
+      "basis": "official_index"
+    },
+    "zh_tools": {
+      "title": "知乎数据开放平台",
+      "url": "https://developer.zhihu.com/docs?key=zhihu_search",
+      "support": "ContentText 是摘要，CommentInfoList 为可选精选，核 HasMore 和排序字段。",
+      "basis": "official_index"
+    },
+    "wx_search": {
+      "title": "搜狗微信搜索",
+      "url": "https://weixin.sogou.com/",
+      "support": "可定位公众号文章的检索入口。",
+      "basis": "open"
+    },
+    "wx_access": {
+      "title": "腾讯云微搭低代码 公众号开放服务_腾讯云",
+      "url": "https://cloud.tencent.com/document/product/1301/126229",
+      "support": "公众号接口需核账号授权。",
+      "basis": "open"
+    },
+    "kw_discover": {
+      "title": "精彩短视频-快手",
+      "url": "https://www.kuaishou.com/brilliant",
+      "support": "有搜索与短视频热榜入口。",
+      "basis": "open"
+    },
+    "kw_video": {
+      "title": "查询视频 | 快手小程序文档",
+      "url": "https://open.kuaishou.com/platformDocs/openAbility/contentManagement/searchForVideos.html",
+      "support": "授权用户视频、cursor、caption 和 comment_count 字段。",
+      "basis": "open"
+    },
+    "tb_help": {
+      "title": "百度用户服务中心-贴吧",
+      "url": "https://help.baidu.com/question2?class=389&id=2653&prod_id=3",
+      "support": "按吧名、作者检索与 tieba: 语法。",
+      "basis": "open"
+    },
+    "tb_api": {
+      "title": "百度贴吧API",
+      "url": "https://tieba.baidu.com/tb/zt/tiebaapi/index.html",
+      "support": "开放 API 需申请合作。",
+      "basis": "open"
+    },
+    "note_search": {
+      "title": "検索したときに表示されるページについて – noteヘルプセンター",
+      "url": "https://www.help-note.com/hc/ja/articles/62344323192857",
+      "support": "关键词与标签入口。",
+      "basis": "open"
+    },
+    "note_sort": {
+      "title": "note内で検索をした際に表示される人気・急上昇・新着の判定基準はなんですか？ – noteヘルプセンター",
+      "url": "https://www.help-note.com/hc/ja/articles/4403256523289",
+      "support": "搜索结果的热门、急升和新着。",
+      "basis": "open"
+    },
+    "nv_blog": {
+      "title": "검색 > 블로그 - Search API",
+      "url": "https://developers.naver.com/docs/serviceapi/search/blog/blog.md",
+      "support": "博客检索须有已注册应用。分页、排序与摘要范围。",
+      "basis": "open"
+    },
+    "nv_trend": {
+      "title": "네이버 데이터랩",
+      "url": "https://datalab.naver.com/",
+      "support": "搜索词趋势与购物点击分别展示。",
+      "basis": "open"
+    },
+    "dcard_board": {
+      "title": "Popular discussions on 3C board | Dcard",
+      "url": "https://www.dcard.tw/f/3c",
+      "support": "公开版面可见热门、最新、精选和版规。",
+      "basis": "open"
+    },
+    "br_rank": {
+      "title": "Ranking de empresas: das mais reclamadas às que mais solucionam",
+      "url": "https://www.reclameaqui.com.br/ranking/",
+      "support": "巴西投诉与解决榜入口。",
+      "basis": "open"
+    },
+    "bsky_search": {
+      "title": "Tips and Tricks for Bluesky Search - Bluesky",
+      "url": "https://bsky.social/about/blog/05-31-2024-search",
+      "support": "Bluesky 原生检索支持 from、lang、since、until 等。",
+      "basis": "open"
+    },
+    "li_ads": {
+      "title": "LinkedIn's Ad Library | LinkedIn Help",
+      "url": "https://www.linkedin.com/help/linkedin/answer/a1517918",
+      "support": "公司或广告主、关键词、国家及时段，保留期限按末次展示计算，EU 广告另有字段。",
+      "basis": "open"
+    },
+    "li_post": {
+      "title": "Search for member posts | LinkedIn Help",
+      "url": "https://www.linkedin.com/help/linkedin/answer/a526104",
+      "support": "帖子按作者、公司、内容类型和日期过滤。",
+      "basis": "open"
+    },
+    "st_old": {
+      "title": "User Reviews - Get List (Steamworks Documentation)",
+      "url": "https://partner.steamgames.com/doc/store/getreviews",
+      "support": "旧版 appreviews 已标废弃。",
+      "basis": "open"
+    },
+    "st_api": {
+      "title": "IUserReviewsService (Steamworks Documentation)",
+      "url": "https://partner.steamgames.com/doc/webapi/IUserReviewsService",
+      "support": "GetAppReviews 的发布者凭据可选。Helpful 不适合作为分页终止条件，按 Recent 或 Updated 回送 cursor。",
+      "basis": "open"
+    },
+    "st_review": {
+      "title": "User Reviews (Steamworks Documentation)",
+      "url": "https://partner.steamgames.com/doc/store/reviews",
+      "support": "最近 30 天与全部评价分列。",
+      "basis": "open"
+    },
+    "gh_query": {
+      "title": "Searching issues and pull requests - GitHub Docs",
+      "url": "https://docs.github.com/en/search-github/searching-on-github/searching-issues-and-pull-requests",
+      "support": "按仓库、日期、标签、状态区分问题单与合并请求。",
+      "basis": "open"
+    },
+    "gh_trend": {
+      "title": "Trending repositories on GitHub today · GitHub",
+      "url": "https://github.com/trending",
+      "support": "Trending 为发现仓库的独立入口。",
+      "basis": "open"
+    },
+    "hn_rank": {
+      "title": "Hacker News FAQ",
+      "url": "https://news.ycombinator.com/newsfaq.html",
+      "support": "Hacker News 排序含时间和其他权重。",
+      "basis": "open"
+    },
+    "dm_item": {
+      "title": "Coaching My Bad Boy Roommate drama-Coaching My Bad Boy Roommate full movie watch online free-DramaBox",
+      "url": "https://www.dramabox.com/drama/42000027590/Coaching-My-Bad-Boy-Roommate",
+      "support": "短剧 42000027590，57 集、题材、关系标签和原图入口。",
+      "basis": "open"
+    },
+    "dm_tag": {
+      "title": "Enemies to Lovers Drama Movies-DramaBox",
+      "url": "https://www.dramabox.com/browse/267",
+      "support": "Enemies to Lovers 分类页。",
+      "basis": "open"
+    },
+    "dm_ep": {
+      "title": "Episode 1-Coaching My Bad Boy Roommate episode 1 watch online-DramaBox",
+      "url": "https://www.dramabox.com/video/42000027590_Coaching-My-Bad-Boy-Roommate/701622248_Episode-1",
+      "support": "分集页另有集号。页面文字不代替播放。",
+      "basis": "open"
+    },
+    "vig_ja": {
+      "title": "ランキング | Vigloo",
+      "url": "https://www.vigloo.com/ja/tabs/ranking",
+      "support": "日文界面榜及标签。",
+      "basis": "open"
+    },
+    "vig_ko": {
+      "title": "랭킹 | 비글루",
+      "url": "https://www.vigloo.com/ko/tabs/ranking",
+      "support": "韩文界面榜及标签。",
+      "basis": "open"
+    },
+    "vig_en": {
+      "title": "Ranking | Vigloo",
+      "url": "https://www.vigloo.com/en/tabs/ranking",
+      "support": "英文界面榜及标签。",
+      "basis": "open"
+    },
+    "vig_sample_en": {
+      "title": "Fighting For You | Vigloo - Short Drama Series",
+      "url": "https://www.vigloo.com/en/video/15004307",
+      "support": "Fighting For You，48 集，英韩页面共用剧号。",
+      "basis": "open"
+    },
+    "vig_sample_ko": {
+      "title": "날 위해 싸운 남자 | 비글루",
+      "url": "https://www.vigloo.com/ko/video/15004307",
+      "support": "날 위해 싸운 남자，48 集，核同剧号及剧情。",
+      "basis": "open"
+    },
+    "hg_hot": {
+      "title": "红果热播榜_热门短剧排行榜 - 红果短剧官网",
+      "url": "https://hongguoduanju.com/rank/hot-drama",
+      "support": "红果热播榜原榜位、作品热度、题材与详情入口。",
+      "basis": "open"
+    },
+    "hg_new": {
+      "title": "红果新剧榜_最新短剧排行榜 - 红果短剧官网",
+      "url": "https://hongguoduanju.com/rank/new-drama",
+      "support": "新剧榜定义为上架三天内的剧集热度排名，榜上《异域新序第二季》示例。",
+      "basis": "open"
+    },
+    "hg_series": {
+      "title": "异域新序第二季_高清免费观看_红果短剧",
+      "url": "https://hongguoduanju.com/detail?series_id=7717114600717569048",
+      "support": "首查封面、剧号、集数、上线日和题材，详情收藏为 86.3 万。复查为 86.6 万，同次新剧榜也是 86.6 万。",
+      "basis": "open"
+    },
+    "hg_player": {
+      "title": "异域新序第二季 第1集 | 在线免费观看 | 红果短剧",
+      "url": "https://hongguoduanju.com/player/7717114600717569048",
+      "support": "播放器页可定位分集，另核实际播放。",
+      "basis": "open"
+    },
+    "webtoon_trend": {
+      "title": "WEBTOON - Popular Series",
+      "url": "https://www.webtoons.com/en/ranking/trending",
+      "support": "Trending 榜区分类型与排名变动。",
+      "basis": "open"
+    },
+    "webtoon_top": {
+      "title": "WEBTOON - Popular Series",
+      "url": "https://www.webtoons.com/en/ranking/popular",
+      "support": "Popular 声明独立的榜名和位置。",
+      "basis": "open"
+    }
+  }
+}

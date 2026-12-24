@@ -78,11 +78,16 @@
 
 | Category | Skill | What it does | Output |
 | --- | --- | --- | --- |
+| [Business & Product Operations](skills/operations/) | [Industry Intelligence](skills/operations/build-industry-intelligence/SKILL.md) | Track product growth, competitor activity and user needs across markets, then check each finding against its original sources. | Interactive weekly reports in offline HTML, data tables, SVG charts and a source index |
 | [Company Investigations](skills/investigation/) | [Company Background Investigation](skills/investigation/company-background-investigation/SKILL.md) | Verify company identities, key people, ownership, funding, and product operations to support employment, partnership, and investment research. | Offline interactive HTML, four relationship views, structured research data, and an evidence manifest |
 
 <a id="updates"></a>
 
 ## Release notes
+
+### Industry Intelligence · First release
+
+- **2026-12-24**　Start with “I want to study the passenger car industry.” The skill asks which market and period to cover, what decision you face and how many distinct documents to read in full. It then prepares a weekly, monthly or in-depth report. See [example prompts](skills/operations/build-industry-intelligence/references/prompts.md).
 
 ### Company Background Investigation · Release timeline
 
@@ -115,6 +120,16 @@
 <a id="previews"></a>
 
 ## Previews
+
+### [Industry Intelligence](skills/operations/build-industry-intelligence/SKILL.md)
+
+In *China Passenger Car Weekly*, switch the model heatmap between sales volume and growth, then open the source library (原件馆) to check the original tables. In *AIRP Industry Weekly*, compare install growth and revenue estimates, then examine four Tipsy ads.
+
+[![China Passenger Car Weekly: key findings and waterfall charts for retail and wholesale sales](assets/previews/build-industry-intelligence.png)](skills/operations/build-industry-intelligence/SKILL.md)
+
+The skill can produce offline reports. These two public issues are available online only:
+
+[China Passenger Car Weekly (14–20 Dec 2026)](https://research.zrainbow1257.com/reports/auto-20261220/) · [AIRP Industry Weekly (30 Nov–6 Dec 2026)](https://research.zrainbow1257.com/reports/airp-weekly-20261206/)
 
 ### [Company Background Investigation](skills/investigation/company-background-investigation/SKILL.md)
 
